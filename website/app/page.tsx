@@ -1,10 +1,8 @@
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { HeroSection } from "@/components/hero/HeroSection";
 import { ThemesSection } from "@/components/sections/ThemesSection";
-import { ShowcaseSection } from "@/components/sections/ShowcaseSection";
-import { ContactPostersSection } from "@/components/sections/ContactPostersSection";
-import { CallingExperienceSection } from "@/components/sections/CallingExperienceSection";
 import { EssentialsSection } from "@/components/sections/EssentialsSection";
+import { PrivacySection } from "@/components/sections/PrivacySection";
 import { DownloadFooterSection } from "@/components/sections/DownloadFooterSection";
 
 export default function HomePage() {
@@ -21,11 +19,9 @@ export default function HomePage() {
 
       <main id="main-content">
         <HeroSection />
-        <ThemesSection />
-        <ShowcaseSection />
-        <ContactPostersSection />
-        <CallingExperienceSection />
         <EssentialsSection />
+        <ThemesSection />
+        <PrivacySection />
       </main>
 
       <DownloadFooterSection />

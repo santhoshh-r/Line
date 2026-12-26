@@ -24,8 +24,8 @@ const shapes = [
 ];
 
 export function ThemesSection() {
-  const [theme, setTheme] = useState(themes[1]);
-  const [shape, setShape] = useState(shapes[4]);
+  const [theme, setTheme] = useState(themes[0]);
+  const [shape, setShape] = useState(shapes[0]);
   const [id, name, , accent, highlight] = theme;
   const icon = (key: string) => `/assets/themes/${id}-${key}.webp`;
 
@@ -37,8 +37,8 @@ export function ThemesSection() {
             Seven themes.
             <span className="font-editorial block font-normal" style={{ color: highlight }}>Seven icon shapes.</span>
           </h2>
-          <p className="mt-5 max-w-[44ch] text-pretty text-[#B8A5B8]">
-            Try a theme on Recents, then pick a shape for your home screen. Line keeps your shape when you switch themes.
+          <p className="mt-5 max-w-[44ch] text-pretty text-(--line-muted)">
+            Preview your recent calls in each theme. Change colors as often as you like and your icon keeps its shape.
           </p>
           {[
             { label: "Theme", options: themes, value: theme, select: setTheme },
@@ -50,7 +50,7 @@ export function ThemesSection() {
               </legend>
               <div className="mt-3 grid grid-cols-7 gap-1 sm:gap-2">
                 {options.map((option) => {
-                  const [key, title, start, mid, end] = option;
+                  const [key, title, start, mid] = option;
                   return (
                     <label key={key} title={title} className="relative grid min-h-11 cursor-pointer place-items-center">
                       <input
@@ -63,12 +63,12 @@ export function ThemesSection() {
                         onChange={() => select(option)}
                       />
                       <span
-                        className="grid aspect-square w-full max-w-16 place-items-center rounded-[26%] border-2 border-transparent p-[6%] transition-colors hover:bg-white/10 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white"
+                        className="grid aspect-square w-full max-w-16 place-items-center rounded-[26%] border-2 border-transparent p-[6%] hover:bg-white/10 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white"
                         style={value === option ? { borderColor: accent } : undefined}
                       >
                         {start ? (
                           <span className="aspect-square w-[84%] rounded-full ring-1 ring-inset ring-white/15"
-                            style={{ background: `linear-gradient(135deg, ${start}, ${mid} 60%, ${end})` }} />
+                            style={{ background: mid }} />
                         ) : (
                           <Image src={icon(key)} alt="" width={192} height={192} className="w-full" />
                         )}
@@ -79,13 +79,12 @@ export function ThemesSection() {
               </div>
             </fieldset>
           ))}
-          <p className="mt-6 text-sm text-[#B8A5B8]">
+          <p className="mt-6 text-sm text-(--line-muted)">
             Find both options in Settings. Your launcher may adjust the icon’s outer edge.
           </p>
         </div>
-        <figure className="relative isolate mx-auto w-[min(64vw,254px)]">
-          <div aria-hidden="true" className="absolute -inset-x-[75%] -inset-y-[10%] -z-10"
-            style={{ background: `radial-gradient(ellipse, ${accent}4d, transparent 69%)` }} />
+        <figure className="relative isolate mx-auto w-[min(56vw,254px)]">
+
           <Image src={`/assets/themes/${id}.webp`} width={540} height={1200}
             className="device-frame h-auto w-full" alt={`Recents in Line with the ${name} theme`} />
           <Image src={icon(shape[0])} width={192} height={192}

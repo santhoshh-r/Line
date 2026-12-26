@@ -1,76 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useState } from "react";
 import { LineBrandMark } from "@/components/icons/LineSignatureIcons";
 import { LINE_RELEASE } from "@/lib/release";
 
 export function SiteHeader({ isSubpage = false }: { isSubpage?: boolean }) {
-  const [scrolled, setScrolled] = useState(isSubpage);
-  const featuresHref = isSubpage ? "/#essentials" : "#essentials";
-  const themesHref = isSubpage ? "/#themes" : "#themes";
-
-  useEffect(() => {
-    if (isSubpage) {
-      setScrolled(true);
-      return;
-    }
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [isSubpage]);
-
+  const [open, setOpen] = useState(false);
+  const home = isSubpage ? "/" : "";
   return (
-    <header
-      className={`header-surface fixed inset-x-0 top-0 z-40 border-b ${
-        scrolled
-          ? "border-white/10 bg-[#141019]/82 backdrop-blur-md"
-          : "border-transparent bg-transparent"
-      }`}
-    >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-        <Link
-          href={isSubpage ? "/" : "#top"}
-          className="link-quiet inline-flex min-h-11 items-center gap-2.5 text-[#F7EFF6]"
-        >
-          <LineBrandMark className="h-7 w-7 rounded-lg" />
-          <span className="text-[1.0625rem] font-semibold tracking-[-0.02em]">
-            Line
-          </span>
+    <header className="mast" onKeyDown={event => {
+      if (event.key === "Escape" && open) {
+        setOpen(false);
+        event.currentTarget.querySelector("button")?.focus();
+      }
+    }} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }}>
+      <div className="wrap">
+        <Link className="brand" href={home || "#top"} aria-label="Line home">
+          <LineBrandMark className="size-12" />Line
         </Link>
-
-        <nav
-          aria-label="Primary navigation"
-          className="flex items-center gap-5 sm:gap-7"
-        >
-          <Link
-            href={themesHref}
-            className="link-quiet inline-flex min-h-11 items-center text-sm font-medium text-[#B8A5B8] hover:text-[#F7EFF6]"
-          >
-            Themes
-          </Link>
-          <Link
-            href={featuresHref}
-            className="link-quiet hidden min-h-11 items-center text-sm font-medium text-[#B8A5B8] hover:text-[#F7EFF6] sm:inline-flex"
-          >
-            Features
-          </Link>
-          <a
-            href={LINE_RELEASE.repoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link-quiet hidden min-h-11 items-center text-sm font-medium text-[#B8A5B8] hover:text-[#F7EFF6] sm:inline-flex"
-          >
-            GitHub
-          </a>
-          <a
-            href={LINE_RELEASE.apkDownloadUrl}
-            className="btn-tactile inline-flex min-h-10 items-center rounded-full bg-[#F7EFF6] px-4 text-sm font-semibold text-[#141019] hover:bg-[#FFD29C]"
-          >
-            Download
-          </a>
+        <button className="menu" aria-expanded={open} aria-controls="navigation"
+          onClick={() => setOpen(!open)}>{open ? "Close" : "Menu"}
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path d={open ? "M4 4L16 16M16 4L4 16" : "M2 7H18M2 13H18"} stroke="currentColor" strokeWidth="1.6"/>
+          </svg>
+        </button>
+        <nav id="navigation" aria-label="Main" data-open={open} onClick={() => setOpen(false)}>
+          <a href={home + "#essentials"}>Features</a>
+          <a href={home + "#themes"}>Themes</a>
+          <a href={home + "#privacy"}>Privacy</a>
+          <a href={home + "#download"}>Installation</a>
         </nav>
+        <a className="source" href={LINE_RELEASE.repoUrl}>
+          GitHub
+          <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 16L16 4M5 4H16V15" fill="none" stroke="currentColor" strokeWidth="1.7"/>
+          </svg>
+        </a>
       </div>
     </header>
   );
