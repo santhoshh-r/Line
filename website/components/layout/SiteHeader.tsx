@@ -1,44 +1,53 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { LineBrandMark } from "@/components/icons/LineSignatureIcons";
 import { LINE_RELEASE } from "@/lib/release";
 
-export function SiteHeader({ isSubpage = false }: { isSubpage?: boolean }) {
+function switchMode() {
+  const root = document.documentElement;
+  root.dataset.mode = root.dataset.mode === "night" ? "day" : "night";
+  try { localStorage.setItem("line-mode", root.dataset.mode); } catch { /* Session only */ }
+}
+
+export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const home = isSubpage ? "/" : "";
+  const home = usePathname() === "/" ? "" : "/";
   return (
     <header className="mast" onKeyDown={event => {
       if (event.key === "Escape" && open) {
         setOpen(false);
-        event.currentTarget.querySelector("button")?.focus();
+        event.currentTarget.querySelector<HTMLButtonElement>(".menu")?.focus();
       }
     }} onBlur={event => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
-      <div className="wrap">
-        <Link className="brand" href={home || "#top"} aria-label="Line home">
-          <LineBrandMark className="size-12" />Line
-        </Link>
+      <div className="wrap bar">
+        <a className="wordmark" href={home || "#top"} onClick={() => setOpen(false)} aria-label="Line home">
+          <LineBrandMark className="mark" />Line
+        </a>
         <button className="menu" aria-expanded={open} aria-controls="navigation"
-          onClick={() => setOpen(!open)}>{open ? "Close" : "Menu"}
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-            <path d={open ? "M4 4L16 16M16 4L4 16" : "M2 7H18M2 13H18"} stroke="currentColor" strokeWidth="1.6"/>
-          </svg>
-        </button>
+          onClick={() => setOpen(!open)}>{open ? "Close" : "Menu"}</button>
         <nav id="navigation" aria-label="Main" data-open={open} onClick={() => setOpen(false)}>
           <a href={home + "#essentials"}>Features</a>
           <a href={home + "#themes"}>Themes</a>
           <a href={home + "#privacy"}>Privacy</a>
           <a href={home + "#download"}>Installation</a>
+          <a href={LINE_RELEASE.repoUrl}>GitHub
+            <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 16L16 4M5 4H16V15" fill="none" stroke="currentColor" strokeWidth="1.8"/>
+            </svg>
+          </a>
         </nav>
-        <a className="source" href={LINE_RELEASE.repoUrl}>
-          GitHub
-          <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M4 16L16 4M5 4H16V15" fill="none" stroke="currentColor" strokeWidth="1.7"/>
+        <button className="mode circle" onClick={() => {setOpen(false); switchMode();}}>
+          <span className="day-only sr-only">Switch to dark mode</span>
+          <span className="night-only sr-only">Switch to light mode</span>
+          <svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" fill="none" aria-hidden="true">
+            <path className="day-only" d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/>
+            <g className="night-only"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>
           </svg>
-        </a>
+        </button>
       </div>
     </header>
   );

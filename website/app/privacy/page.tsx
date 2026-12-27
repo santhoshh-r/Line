@@ -1,77 +1,49 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import type { Metadata } from "next";
 import { LINE_RELEASE } from "@/lib/release";
 
+const title = "Privacy and permissions";
+const description = "How Line uses Android permissions, screens calls on your phone and checks GitHub for updates.";
+const images = ["/assets/social.png"];
 export const metadata: Metadata = {
-  title: "Privacy & Permissions",
-  description:
-    "How Line handles runtime Android permissions, on-device call screening, contact posters, and update checks.",
-  alternates: {
-    canonical: "/privacy",
-  },
+  title, description, alternates: { canonical: "/privacy" },
+  openGraph: { type: "website", title, description, url: "/privacy", images },
+  twitter: { card: "summary_large_image", title, description, images },
 };
 
 export default function PrivacyPage() {
   return (
-    <>
-      <SiteHeader isSubpage />
-
-      <main className="mx-auto max-w-3xl px-5 pb-20 pt-28 sm:px-8 sm:pb-24 sm:pt-32">
-        <h1 className="font-editorial text-[clamp(2.2rem,4.5vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.03em] text-(--line-ivory)">
-          Privacy and permissions
-        </h1>
-        <p className="mt-4 max-w-[58ch] text-base leading-relaxed text-(--line-muted)">
-          Line is a native Android dialer built directly on system telephony and contacts providers without user accounts or third-party analytics.
-        </p>
-
-        <section className="mt-10 border-t border-white/[0.09] pt-8">
-          <h2 className="text-base font-semibold text-(--line-ivory)">Device data</h2>
-          <ul className="mt-4 space-y-3 text-base leading-relaxed text-(--line-muted)">
-            <li>
-              <strong className="font-medium text-(--line-ivory)">Call history and contacts</strong> are queried from Android&apos;s CallLog.Calls and ContactsContract providers after you grant permissions. Data remains on your device.
-            </li>
-            <li>
-              <strong className="font-medium text-(--line-ivory)">Contact posters, preferences, reminders, and blocklists</strong> are stored locally. Blocked numbers sync with Android&apos;s BlockedNumberContract when supported by the system.
-            </li>
-            <li>
-              <strong className="font-medium text-(--line-ivory)">On-device call screening</strong> evaluates trusted contacts, blocked numbers, and local rules without transmitting numbers to external spam servers by default.
-            </li>
-          </ul>
+    <main id="main-content">
+      <div className="scene page-title">
+        <div className="wrap"><h1>Privacy and<br />permissions</h1></div>
+      </div>
+      <article className="wrap policy">
+        <section className="split">
+          <h2>On your phone</h2>
+          <div className="prose">
+            <p>You can use Line without creating an account. Line has no third-party analytics.</p>
+            <p><strong>Contacts and call history.</strong> Once you grant permission, Line reads names and recent calls from Android’s contacts and call log. These records stay on your device.</p>
+            <p><strong>Personal settings.</strong> Line stores contact posters, preferences, reminders and blocklists locally. Where supported, blocked numbers sync with Android’s system blocklist.</p>
+            <p><strong>Call screening.</strong> Line checks trusted contacts, blocked numbers and your rules on the device. By default, it does not send numbers to external spam services.</p>
+          </div>
         </section>
-
-        <section className="mt-10 border-t border-white/[0.09] pt-8">
-          <h2 className="text-base font-semibold text-(--line-ivory)">Network activity</h2>
-          <p className="mt-3 text-base leading-relaxed text-(--line-muted)">
-            When you check for updates inside Settings, Line queries api.github.com/repos/santjsx/Line/releases/latest over HTTPS and verifies SHA-256 and package signing digests before installing a release APK. No call logs or contacts leave your device.
-          </p>
+        <section className="split">
+          <h2>Update checks</h2>
+          <div className="prose">
+            <p>When you check for updates in Settings, Line asks GitHub for the latest release over HTTPS. This request excludes contacts and call logs.</p>
+            <p>Before installing an update, Line verifies the APK’s SHA-256 checksum and package signature.</p>
+            <a className="inline-link" href="https://api.github.com/repos/santjsx/Line/releases/latest">View the GitHub request URL</a>
+          </div>
         </section>
-
-        <section className="mt-10 border-t border-white/[0.09] pt-8">
-          <h2 className="text-base font-semibold text-(--line-ivory)">Third-party notices</h2>
-          <p className="mt-3 text-base leading-relaxed text-(--line-muted)">
-            Permissive open-source dependencies and font licenses are listed in{" "}
-            <a
-              href={LINE_RELEASE.noticesUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-quiet text-(--line-ivory) underline decoration-[#FFD29C]/60 underline-offset-4 hover:decoration-[#FFD29C]"
-            >
-              THIRD_PARTY_NOTICES.md
-            </a>
-            .
-          </p>
+        <section className="split">
+          <h2>Licenses</h2>
+          <div className="prose">
+            <p>Line lists its open-source dependencies and font licenses in the project repository.</p>
+            <a className="inline-link" href={LINE_RELEASE.noticesUrl}>Read third-party notices</a>
+          </div>
         </section>
-
-        <div className="mt-12 border-t border-white/[0.09] pt-6">
-          <Link
-            href="/"
-            className="link-quiet inline-flex min-h-11 items-center text-sm font-medium text-[#FFD29C] hover:text-(--line-ivory)"
-          >
-            Return to Line overview
-          </Link>
-        </div>
-      </main>
-    </>
+        <Link className="inline-link" href="/#privacy">Return to Line</Link>
+      </article>
+    </main>
   );
 }
