@@ -56,8 +56,14 @@ object PhoneNumberNormalizer {
 
     fun normalize(
         rawInput: String?,
-        defaultRegionIso: String = runCatching { Locale.getDefault().country.ifBlank { "US" } }.getOrDefault("US")
-    ): NormalizedPhoneIdentity {
+        defaultRegionIso: String = PhoneNumberSanitizer.DEFAULT_REGION
+    ): NormalizedPhoneIdentity = parse(rawInput, defaultRegionIso, formatDisplay = true)
+
+    // Directory scans only need identity. Avoid invoking a formatter for every stored row.
+    fun contactKey(number: String, region: String = PhoneNumberSanitizer.DEFAULT_REGION): String =
+        parse(number, region, formatDisplay = false).canonicalKey
+
+    private fun parse(rawInput: String?, defaultRegionIso: String, formatDisplay: Boolean): NormalizedPhoneIdentity {
         val original = rawInput?.replace("\u0000", "")?.trim().orEmpty()
         if (original.isBlank() || original.lowercase(Locale.ROOT) in PRIVATE_TOKENS) {
             return NormalizedPhoneIdentity(
@@ -123,8 +129,8 @@ object PhoneNumberNormalizer {
         val region = defaultRegionIso.uppercase(Locale.ROOT)
         val regionCallingCode = DEFAULT_CALLING_CODE_BY_REGION[region] ?: "1"
 
-        // Try Android PhoneNumberUtils.formatNumberToE164 when available (real Android runtime)
-        val platformE164 = try {
+        // India uses the same deterministic prefix rules on every Android version and SIM.
+        val platformE164 = if (region == "IN") null else try {
             PhoneNumberUtils.formatNumberToE164(baseDialPart, region)
         } catch (_: Throwable) {
             null
@@ -137,7 +143,7 @@ object PhoneNumberNormalizer {
             deriveCanonicalKey(baseDialPart, digits, hasPlus, region, regionCallingCode)
         }
 
-        val display = PhoneNumberSanitizer.formatDisplayNumber(baseDialPart, region).ifBlank { original }
+        val display = if (!formatDisplay) original else PhoneNumberSanitizer.formatDisplayNumber(baseDialPart, region).ifBlank { original }
 
         return NormalizedPhoneIdentity(
             originalDialString = original,
@@ -163,6 +169,16 @@ object PhoneNumberNormalizer {
         region: String,
         regionCallingCode: String
     ): Pair<String, String?> {
+        // Imported cards sometimes include the optional domestic trunk after +91.
+        val international = when {
+            hasPlus -> digits
+            digits.startsWith("00") -> digits.drop(2)
+            else -> ""
+        }
+        if (international.length == 13 && international.startsWith("910")) {
+            return "+91" + international.drop(3) to "91"
+        }
+
         // Explicit international prefix (+ or 00)
         if (hasPlus) {
             val cc = inferCallingCode(digits)

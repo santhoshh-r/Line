@@ -88,12 +88,10 @@ object SimContactsImporter {
 
         var imported = 0
         var skipped = 0
+        val importedKeys = HashSet<String>()
         for (entry in simContacts) {
-            val digits = entry.number.filter(Char::isDigit)
-            val tailKey = if (digits.length >= 10) digits.takeLast(10) else digits
-            if (existingPhoneIndex.contains(entry.number.trim()) ||
-                (tailKey.isNotEmpty() && existingPhoneIndex.contains(tailKey))
-            ) {
+            val key = PhoneNumberNormalizer.contactKey(entry.number)
+            if (key in existingPhoneIndex || key in importedKeys) {
                 skipped++
                 continue
             }
@@ -107,6 +105,7 @@ object SimContactsImporter {
                 )
             )
             if (createdId != null) {
+                importedKeys.add(key)
                 imported++
             }
         }

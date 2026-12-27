@@ -128,6 +128,7 @@ import com.aura.phone.core.model.SimAccount
 import com.aura.phone.core.model.formatMissedCallDisplayLabel
 import com.aura.phone.core.model.formatMissedRingSubtitlePart
 import com.aura.phone.core.poster.model.ContactPoster
+import com.aura.phone.core.telecom.PhoneNumberSanitizer
 import com.aura.phone.core.screening.PhoneNumberNormalizer
 import com.aura.phone.core.screening.SpamShieldRepository
 import com.aura.phone.core.screening.model.ScreeningAction
@@ -154,13 +155,7 @@ data class SuggestedCallItem(
 )
 
 private fun resolveRecentContact(contactsByKey: Map<String, ContactItem>, number: String): ContactItem? {
-    if (number.isBlank()) return null
-    val digits = number.filter { it.isDigit() }
-    return when {
-        digits.length >= 10 -> contactsByKey[digits.takeLast(10)] ?: contactsByKey[number.trim()]
-        digits.isNotEmpty() -> contactsByKey[digits] ?: contactsByKey[number.trim()]
-        else -> contactsByKey[number.trim()]
-    }
+    return contactsByKey[PhoneNumberNormalizer.contactKey(number)]
 }
 
 data class RecentRowMeta(
@@ -182,14 +177,9 @@ data class RecentTabData(
 
 private fun resolvePhoneLabelForNumber(contact: ContactItem?, number: String): String? {
     if (contact == null || contact.phones.isEmpty()) return null
-    val groupDigits = number.filter(Char::isDigit)
+    val key = PhoneNumberNormalizer.contactKey(number)
     return contact.phones.firstOrNull { phone ->
-        val pDigits = phone.normalizedNumber.ifBlank { phone.number }.filter(Char::isDigit)
-        phone.number == number || (groupDigits.isNotEmpty() && if (groupDigits.length >= 10 && pDigits.length >= 10) {
-            pDigits.takeLast(10) == groupDigits.takeLast(10)
-        } else {
-            pDigits == groupDigits
-        })
+        key.isNotEmpty() && PhoneNumberNormalizer.contactKey(phone.number.ifBlank { phone.normalizedNumber }) == key
     }?.label
 }
 
@@ -421,6 +411,7 @@ fun RecentsScreen(
     onEditBeforeCall: (String) -> Unit = {},
     onOpenContactByNumber: (String) -> Unit = {},
     onSaveUnsavedNumber: ((String) -> Unit)? = null,
+    formatPhoneNumbers: Boolean = true,
     preloadedContactIndex: Map<String, ContactItem>? = null,
     preparedData: RecentTabData? = null,
     layoutMode: RecentsLayoutMode = RecentsLayoutMode.CLASSIC,
@@ -1020,7 +1011,9 @@ fun RecentsScreen(
                                 ) {
                                     RecentCallItem(
                                         group = group,
-                                        resolvedDisplayName = matchedContact?.displayName ?: group.displayName,
+                                        resolvedDisplayName = matchedContact?.displayName ?: if (
+                                            formatPhoneNumbers && group.displayName == group.number
+                                        ) PhoneNumberSanitizer.formatDisplayNumber(group.number) else group.displayName,
                                         isSavedContact = matchedContact != null,
                                         photoUri = if (showContactPhotos) matchedContact?.photoUri else null,
                                         isStarred = matchedContact?.isStarred == true,

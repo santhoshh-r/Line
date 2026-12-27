@@ -1,5 +1,6 @@
 package com.aura.phone.ui.voicemail
 
+import com.aura.phone.core.screening.PhoneNumberNormalizer
 import com.aura.phone.core.designsystem.theme.accentStyle
 import android.media.MediaPlayer
 import androidx.compose.foundation.background
@@ -295,12 +296,7 @@ fun VoicemailScreen(
                         }
                     } else {
                         itemsIndexed(state.items, key = { _, vm -> "vm_${vm.id}" }) { idx, vm ->
-                            val digits = vm.number.filter { it.isDigit() }
-                            val contact = when {
-                                digits.length >= 10 -> contactsByKey[digits.takeLast(10)]
-                                digits.isNotEmpty() -> contactsByKey[digits]
-                                else -> null
-                            }
+                            val contact = contactsByKey[PhoneNumberNormalizer.contactKey(vm.number)]
                             val title = contact?.displayName ?: vm.number.ifBlank { "Unknown Caller" }
                             val isPlaying = playingId == vm.id
                             Column(modifier = Modifier.fillMaxWidth()) {

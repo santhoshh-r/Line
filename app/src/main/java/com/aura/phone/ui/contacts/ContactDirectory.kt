@@ -1,5 +1,6 @@
 package com.aura.phone.ui.contacts
 
+import com.aura.phone.core.screening.PhoneNumberNormalizer
 import com.aura.phone.core.model.ContactItem
 import com.aura.phone.core.settings.ContactOrderMode
 import com.aura.phone.core.settings.ShortNameMode
@@ -21,10 +22,8 @@ internal fun indexContactPhones(contacts: List<ContactItem>): Map<String, Contac
     val map = HashMap<String, ContactItem>(contacts.size * 2)
     contacts.forEach { contact ->
         contact.phones.forEach { phone ->
-            val digits = phone.normalizedNumber.ifBlank { phone.number }.filter { it.isDigit() }
-            if (digits.length >= 10) map[digits.takeLast(10)] = contact
-            else if (digits.isNotEmpty()) map[digits] = contact
-            if (phone.number.isNotBlank()) map[phone.number.trim()] = contact
+            val key = PhoneNumberNormalizer.contactKey(phone.number.ifBlank { phone.normalizedNumber })
+            if (key.isNotEmpty()) map.putIfAbsent(key, contact)
         }
     }
     return map

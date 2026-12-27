@@ -8,7 +8,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.ContactsContract
-import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.aura.phone.core.model.ContactItem
@@ -107,16 +106,9 @@ internal object ContactWriteOperations {
         "jp.naver.line"
     )
 
-    fun resolveDefaultCountryIso(context: Context?): String {
-        val tm = context?.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
-        val networkIso = runCatching { tm?.networkCountryIso?.trim() }.getOrNull().orEmpty()
-        if (networkIso.length == 2) return networkIso.uppercase(Locale.ROOT)
-        val simIso = runCatching { tm?.simCountryIso?.trim() }.getOrNull().orEmpty()
-        if (simIso.length == 2) return simIso.uppercase(Locale.ROOT)
-        return runCatching { Locale.getDefault().country.ifBlank { "US" } }
-            .getOrDefault("US")
-            .uppercase(Locale.ROOT)
-    }
+    @Suppress("UNUSED_PARAMETER")
+    fun resolveDefaultCountryIso(context: Context?): String =
+        com.aura.phone.core.telecom.PhoneNumberSanitizer.DEFAULT_REGION
 
     fun validateNumberForSave(
         rawNumber: String,
@@ -167,11 +159,9 @@ internal object ContactWriteOperations {
         val validated = validateNumberForSave(candidateNumber, defaultRegionIso) ?: return null
         return contacts.firstOrNull { contact ->
             contact.id != excludeContactId && contact.phones.any { phone ->
-                val raw = phone.normalizedNumber.ifBlank { phone.number }
-                val phoneNorm = PhoneNumberNormalizer.normalize(raw, defaultRegionIso)
-                val fallbackNorm = PhoneNumberNormalizer.normalize(phone.number, defaultRegionIso)
-                PhoneNumberNormalizer.areCanonicalKeysEquivalent(validated.canonicalKey, phoneNorm.canonicalKey) ||
-                    PhoneNumberNormalizer.areCanonicalKeysEquivalent(validated.canonicalKey, fallbackNorm.canonicalKey)
+                validated.canonicalKey == PhoneNumberNormalizer.contactKey(
+                    phone.number.ifBlank { phone.normalizedNumber }, defaultRegionIso
+                )
             }
         }
     }
@@ -458,10 +448,53 @@ internal object ContactWriteOperations {
         )
     }
 
+    // Read the provider inside the same lock as applyBatch. A directory snapshot
+    // can lag behind a sync, another editor or the previous row of an import.
+    private fun numbersAvailable(
+        context: Context,
+        numbers: List<String>,
+        replacingRawId: Long? = null,
+        region: String = resolveDefaultCountryIso(context)
+    ): Boolean {
+        val keys = HashSet<String>()
+        for (number in numbers) {
+            if (number.isBlank()) continue
+            val key = PhoneNumberNormalizer.contactKey(number, region)
+            if (key.isNotBlank() && !keys.add(key)) return false
+        }
+        if (keys.isEmpty()) return true
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return false
+        return try {
+            val conflicts = HashSet<String>()
+            context.contentResolver.query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                arrayOf(ContactsContract.CommonDataKinds.Phone.RAW_CONTACT_ID, ContactsContract.CommonDataKinds.Phone.NUMBER),
+                null, null, null
+            )?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    val key = PhoneNumberNormalizer.contactKey(cursor.getString(1) ?: continue, region)
+                    if (key !in keys) continue
+                    if (cursor.getLong(0) == replacingRawId) {
+                        // Keep unchanged numbers editable, even on legacy duplicate contacts.
+                        keys.remove(key)
+                        if (keys.isEmpty()) break
+                    } else if (replacingRawId == null) {
+                        return false
+                    } else conflicts.add(key)
+                }
+                keys.none { it in conflicts }
+            } ?: false
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    @Synchronized
     fun createContact(context: Context, draft: EditableContactDraft): Long? {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
             return null
         }
+        if (!numbersAvailable(context, draft.phones.map { it.number })) return null
         val ops = ArrayList<ContentProviderOperation>()
         val rawBuilder = ContentProviderOperation.newInsert(ContactsContract.RawContacts.CONTENT_URI)
         if (draft.accountName.isNotBlank() && draft.accountType.isNotBlank()) {
@@ -498,6 +531,7 @@ internal object ContactWriteOperations {
         }
     }
 
+    @Synchronized
     fun appendPhoneNumberToContact(
         context: Context,
         contactId: Long,
@@ -540,6 +574,9 @@ internal object ContactWriteOperations {
         if (findDuplicateNumberInContact(existingNumbers, validated.originalDialString, defaultRegionIso)) {
             return AddPhoneResult.DuplicateInContact
         }
+        if (!numbersAvailable(context, listOf(validated.originalDialString), region = defaultRegionIso)) {
+            return AddPhoneResult.Failed("Number already saved or contacts unavailable")
+        }
 
         val insertBuilder = ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
             .withValue(ContactsContract.Data.RAW_CONTACT_ID, targetRaw.id)
@@ -570,6 +607,7 @@ internal object ContactWriteOperations {
         }
     }
 
+    @Synchronized
     fun updateContact(context: Context, draft: EditableContactDraft): Boolean {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
             return false
@@ -583,6 +621,7 @@ internal object ContactWriteOperations {
         } ?: selectWritableRawContact(rawContacts, uploadableTypes)
             ?: return false
         val targetRawId = targetRaw.id
+        if (!numbersAvailable(context, draft.phones.map { it.number }, targetRawId)) return false
 
         val ops = ArrayList<ContentProviderOperation>()
         val replaceableMimes = buildList {

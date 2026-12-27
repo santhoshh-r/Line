@@ -113,9 +113,14 @@ class SpamShieldRepositoryTest {
         assertEquals("+1 (555) 234-5678", list[0].number)
         assertEquals("15552345678", list[0].normalizedNumber)
 
-        // Matching test
-        assertTrue(repository.isNumberBlocked("5552345678"))
+        // A foreign block must not silence a local Indian number with the same suffix.
+        assertFalse(repository.isNumberBlocked("5552345678"))
         assertTrue(repository.isNumberBlocked("+15552345678"))
+        assertTrue(repository.isNumberBlocked("0015552345678"))
+        assertTrue(repository.blockNumber("+91 98765 43210"))
+        assertTrue(repository.isNumberBlocked("9876543210"))
+        assertTrue(repository.isNumberBlocked("09876543210"))
+        assertFalse(repository.isNumberBlocked("+19876543210"))
         assertFalse(repository.isNumberBlocked("5559990000"))
     }
 

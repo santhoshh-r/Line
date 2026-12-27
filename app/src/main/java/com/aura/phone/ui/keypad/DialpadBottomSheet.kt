@@ -124,7 +124,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
-import java.util.Locale
 import kotlin.math.roundToInt
 
 sealed interface DialpadSearchState {
@@ -149,6 +148,8 @@ fun DialpadBottomSheetOverlay(
     dialpadTonesEnabled: Boolean = true,
     hapticEnabled: Boolean = true,
     hideDialpadLetters: Boolean = false,
+    savedContactName: String? = null,
+    formatPhoneNumbers: Boolean = true,
     hasContactsPermission: Boolean = true,
     isCallPending: Boolean = false,
     onPlaceCall: (number: String, simAccount: SimAccount?) -> Unit,
@@ -484,11 +485,9 @@ fun DialpadBottomSheetOverlay(
 
                 // REGION A — Permanently Reserved Number Display & Editing Controls (fixed height)
                 val activeDialString = dialValue.text
-                val countryIso = remember {
-                    runCatching { Locale.getDefault().country.ifBlank { "US" } }.getOrDefault("US")
-                }
-                val formatted = remember(activeDialString, countryIso) {
-                    if (activeDialString.isEmpty()) "" else {
+                val countryIso = PhoneNumberSanitizer.DEFAULT_REGION
+                val formatted = remember(activeDialString, countryIso, formatPhoneNumbers) {
+                    if (!formatPhoneNumbers) activeDialString else {
                         PhoneNumberSanitizer.formatDisplayNumber(activeDialString, countryIso)
                     }
                 }
@@ -546,6 +545,7 @@ fun DialpadBottomSheetOverlay(
                         else -> 34.sp
                     }
                     DialpadNumberField(
+                        formatPhoneNumbers = formatPhoneNumbers,
                         value = dialValue,
                         onValueChange = ::updateDialValue,
                         textStyle = TextStyle(
@@ -897,14 +897,14 @@ fun DialpadBottomSheetOverlay(
                                 }
                             )
                             .semantics {
-                                contentDescription = "Add contact"
+                                contentDescription = savedContactName?.let { "Already saved to " + it } ?: "Add contact"
                                 role = Role.Button
                                 if (!canAddContact) disabled()
                             },
                         contentAlignment = Alignment.Center
                     ) {
                         LineIcon(
-                            iconRes = R.drawable.ic_line_add,
+                            iconRes = if (savedContactName != null) R.drawable.ic_line_check else R.drawable.ic_line_add,
                             contentDescription = null,
                             tint = if (canAddContact) palette.primaryText else palette.tertiaryText,
                             modifier = Modifier.size(22.dp)

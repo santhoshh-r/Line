@@ -130,6 +130,7 @@ import com.aura.phone.core.designsystem.theme.vicePageBackground
 import com.aura.phone.core.model.ContactItem
 import com.aura.phone.core.model.ContactPhone
 import com.aura.phone.core.model.SimAccount
+import com.aura.phone.core.telecom.PhoneNumberSanitizer
 import com.aura.phone.core.screening.PhoneNumberNormalizer
 import com.aura.phone.core.settings.CallExtrasRepository
 import kotlinx.coroutines.Dispatchers
@@ -875,7 +876,7 @@ fun ContactsScreen(
         }
         val isContactBlocked = remember(contact.phones, blockedCanonicalSet) {
             contact.phones.any { phone ->
-                val canonical = PhoneNumberNormalizer.normalize(phone.normalizedNumber.ifBlank { phone.number }).canonicalKey
+                val canonical = PhoneNumberNormalizer.normalize(phone.number.ifBlank { phone.normalizedNumber }).canonicalKey
                 canonical.isNotBlank() && canonical in blockedCanonicalSet
             }
         }
@@ -892,6 +893,7 @@ fun ContactsScreen(
                 .modalTouchBoundary()
         ) {
             ContactDetailContent(
+                formatPhoneNumbers = contactsAppSettings.formatPhoneNumbers,
                 contact = contact,
                 existingNote = contactNotes,
                 primaryEmail = null,
@@ -1299,7 +1301,7 @@ fun ContactsScreen(
             title = { Text(contact.displayName, fontFamily = EditorialSerifFamily, style = accentStyle(palette.primaryText)) },
             text = {
                 Text(
-                    text = contact.primaryPhone?.number.orEmpty(),
+                    text = contact.primaryPhone?.number.orEmpty().let { if (contactsAppSettings.formatPhoneNumbers) PhoneNumberSanitizer.formatDisplayNumber(it) else it },
                     fontFamily = NeutralSansFamily,
                     color = palette.secondaryText
                 )
@@ -1384,7 +1386,7 @@ fun ContactsScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = phone.number,
+                                    text = if (contactsAppSettings.formatPhoneNumbers) PhoneNumberSanitizer.formatDisplayNumber(phone.number) else phone.number,
                                     fontFamily = NeutralSansFamily,
                                     fontWeight = FontWeight.Medium,
                                     fontSize = 15.sp,
@@ -1515,6 +1517,7 @@ fun ContactsScreen(
             ?: remember { mutableStateOf(com.aura.phone.core.settings.AppSettings()) })
 
         ContactEditorOverlay(
+            phoneIndex = currentDirectory.phoneIndex,
             initialDraft = draft,
             contactsRepository = contactsRepository,
             defaultAccountName = appSettings.defaultContactAccountName,
@@ -1848,7 +1851,7 @@ internal fun consolidateDisplayPhones(phones: List<ContactPhone>): List<ContactP
     val grouped = LinkedHashMap<String, ContactPhone>(phones.size)
     for (phone in phones) {
         val raw = phone.number.trim()
-        val canonical = PhoneNumberNormalizer.normalize(phone.normalizedNumber.ifBlank { raw }).canonicalKey
+        val canonical = PhoneNumberNormalizer.normalize(raw.ifBlank { phone.normalizedNumber }).canonicalKey
         val digitCount = canonical.count { it.isDigit() }
         val key = if (canonical.isNotBlank() && digitCount >= 7) {
             canonical
@@ -1883,6 +1886,7 @@ internal fun consolidateDisplayPhones(phones: List<ContactPhone>): List<ContactP
 fun ContactDetailContent(
     contact: ContactItem,
     existingNote: String? = null,
+    formatPhoneNumbers: Boolean = true,
     useDotMatrixAvatars: Boolean = true,
     onCall: (ContactPhone) -> Unit,
     onMessage: (ContactPhone) -> Unit,
@@ -2131,7 +2135,7 @@ fun ContactDetailContent(
                                 )
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    text = phone.number,
+                                    text = if (formatPhoneNumbers) PhoneNumberSanitizer.formatDisplayNumber(phone.number) else phone.number,
                                     style = androidx.compose.ui.text.TextStyle(
                                         fontFamily = NeutralSansFamily,
                                         fontSize = 16.sp,

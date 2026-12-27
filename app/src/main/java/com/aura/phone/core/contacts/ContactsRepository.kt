@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.net.Uri
 import android.provider.ContactsContract
-import android.telephony.PhoneNumberUtils
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.aura.phone.core.model.ContactItem
@@ -263,11 +262,6 @@ class SystemContactsRepository(
         if (norm.canonicalKey.isNotBlank()) {
             index[norm.canonicalKey]?.let { return it }
         }
-        if (norm.digitsOnly.length >= 10) {
-            index[norm.digitsOnly.takeLast(10)]?.let { return it }
-        } else if (norm.digitsOnly.isNotEmpty()) {
-            index[norm.digitsOnly]?.let { return it }
-        }
         return index[norm.originalDialString.trim()]
     }
 
@@ -291,13 +285,8 @@ class SystemContactsRepository(
                     contactId = contact.id,
                     lookupUri = lookupUri
                 )
-                val norm = PhoneNumberNormalizer.normalize(phone.normalizedNumber.ifBlank { phone.number })
-                if (norm.canonicalKey.isNotBlank()) map.putIfAbsent(norm.canonicalKey, identity)
-                if (norm.digitsOnly.length >= 10) {
-                    map.putIfAbsent(norm.digitsOnly.takeLast(10), identity)
-                } else if (norm.digitsOnly.isNotEmpty()) {
-                    map.putIfAbsent(norm.digitsOnly, identity)
-                }
+                val key = PhoneNumberNormalizer.contactKey(phone.number.ifBlank { phone.normalizedNumber })
+                if (key.isNotBlank()) map.putIfAbsent(key, identity)
                 val rawTrim = phone.number.trim()
                 if (rawTrim.isNotEmpty()) map.putIfAbsent(rawTrim, identity)
             }
@@ -386,15 +375,10 @@ class SystemContactsRepository(
                         contactId = updated.id,
                         lookupUri = lookupUri
                     )
-                    val norm = PhoneNumberNormalizer.normalize(phone.normalizedNumber.ifBlank { phone.number })
-                    if (norm.canonicalKey.isNotBlank()) updatedMap.putIfAbsent(norm.canonicalKey, identity)
+                    val key = PhoneNumberNormalizer.contactKey(phone.number.ifBlank { phone.normalizedNumber })
+                    if (key.isNotBlank()) updatedMap.putIfAbsent(key, identity)
                     val rawTrim = phone.number.trim()
                     if (rawTrim.isNotEmpty()) updatedMap.putIfAbsent(rawTrim, identity)
-                    if (norm.digitsOnly.length >= 10) {
-                        updatedMap.putIfAbsent(norm.digitsOnly.takeLast(10), identity)
-                    } else if (norm.digitsOnly.isNotEmpty()) {
-                        updatedMap.putIfAbsent(norm.digitsOnly, identity)
-                    }
                 }
                 phoneIndex = updatedMap
                 phoneIndexDirty = false
@@ -632,7 +616,7 @@ class SystemContactsRepository(
 
             var encounteredFailure = false
             for (candidate in candidates) {
-                when (val result = queryPhoneLookup(candidate, normalized.displayNumber)) {
+                when (val result = queryPhoneLookup(candidate, normalized.displayNumber, normalized.canonicalKey)) {
                     is ContactLookupOutcome.SavedContact -> return@withContext result
                     ContactLookupOutcome.LookupFailed -> encounteredFailure = true
                     ContactLookupOutcome.PermissionUnavailable -> return@withContext ContactLookupOutcome.PermissionUnavailable
@@ -656,7 +640,8 @@ class SystemContactsRepository(
 
     private fun queryPhoneLookup(
         candidateNumber: String,
-        fallbackDisplayNumber: String
+        fallbackDisplayNumber: String,
+        targetKey: String
     ): ContactLookupOutcome {
         val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(candidateNumber))
         val projection = arrayOf(
@@ -666,11 +651,15 @@ class SystemContactsRepository(
             ContactsContract.PhoneLookup.LABEL,
             ContactsContract.PhoneLookup.LOOKUP_KEY,
             ContactsContract.PhoneLookup.PHOTO_URI,
-            ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI
+            ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI,
+            ContactsContract.PhoneLookup.NUMBER
         )
         return try {
             context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
-                if (!cursor.moveToFirst()) return ContactLookupOutcome.UnsavedNumber
+                // PhoneLookup can return loose suffix matches from another country.
+                do {
+                    if (!cursor.moveToNext()) return ContactLookupOutcome.UnsavedNumber
+                } while (targetKey.isNotEmpty() && PhoneNumberNormalizer.contactKey(cursor.getString(7).orEmpty()) != targetKey)
                 val contactId = if (!cursor.isNull(0)) cursor.getLong(0).takeIf { it > 0L } else null
                 val rawName = cursor.getString(1)?.trim()?.takeIf { it.isNotBlank() }
                 val phoneType = if (!cursor.isNull(2)) cursor.getInt(2) else ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE
@@ -733,11 +722,8 @@ class SystemContactsRepository(
                     val photoUri = cursor.getString(3)?.takeIf { it.isNotBlank() }
                     val number = cursor.getString(4).orEmpty()
                     val e164 = cursor.getString(5)?.takeIf { it.isNotBlank() }
-                    val normA = PhoneNumberNormalizer.normalize(e164 ?: number)
-                    val normB = PhoneNumberNormalizer.normalize(number)
-                    if (PhoneNumberNormalizer.areCanonicalKeysEquivalent(target.canonicalKey, normA.canonicalKey) ||
-                        PhoneNumberNormalizer.areCanonicalKeysEquivalent(target.canonicalKey, normB.canonicalKey)
-                    ) {
+                    val key = PhoneNumberNormalizer.contactKey(number.ifBlank { e164.orEmpty() })
+                    if (PhoneNumberNormalizer.areCanonicalKeysEquivalent(target.canonicalKey, key)) {
                         val phoneType = if (!cursor.isNull(6)) cursor.getInt(6) else ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE
                         val customLabel = cursor.getString(7)?.trim()?.takeIf { it.isNotBlank() }
                         val label = runCatching {

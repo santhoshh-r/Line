@@ -100,7 +100,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 /**
  * Full-tab Keypad Screen matching R15 proportions with Vice City surfaces, T9 search,
@@ -118,6 +117,8 @@ fun KeypadScreen(
     dialpadTonesEnabled: Boolean = true,
     hapticEnabled: Boolean = true,
     hideDialpadLetters: Boolean = false,
+    savedContactName: String? = null,
+    formatPhoneNumbers: Boolean = true,
     onSecretCodeDetected: ((String) -> Unit)? = null,
     onAddContact: ((String) -> Unit)? = null,
     onNumberChange: ((String) -> Unit)? = null
@@ -296,11 +297,9 @@ fun KeypadScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                 }
 
-                val countryIso = remember {
-                    runCatching { Locale.getDefault().country.ifBlank { "US" } }.getOrDefault("US")
-                }
-                val formatted = remember(dialedNumber, countryIso) {
-                    if (dialedNumber.isEmpty()) "" else {
+                val countryIso = PhoneNumberSanitizer.DEFAULT_REGION
+                val formatted = remember(dialedNumber, countryIso, formatPhoneNumbers) {
+                    if (!formatPhoneNumbers) dialedNumber else {
                         PhoneNumberSanitizer.formatDisplayNumber(dialedNumber, countryIso)
                     }
                 }
@@ -311,6 +310,7 @@ fun KeypadScreen(
                 }
 
                 DialpadNumberField(
+                    formatPhoneNumbers = formatPhoneNumbers,
                     value = dialValue,
                     onValueChange = ::updateDialValue,
                     textStyle = TextStyle(
@@ -354,7 +354,7 @@ fun KeypadScreen(
 
                     if (dialedNumber.isNotBlank()) {
                         Text(
-                            text = "Add Number",
+                            text = if (savedContactName != null) "Already saved" else "Add Number",
                             fontFamily = NeutralSansFamily,
                             fontSize = 14.5.sp,
                             fontWeight = FontWeight.Medium,
@@ -717,5 +717,5 @@ internal fun sanitizeDialedInput(input: String): String = PhoneNumberSanitizer.s
 /**
  * Pure display formatter delegation for dialed telephone strings.
  */
-internal fun formatDisplayNumber(dialedNumber: String, countryIso: String = "US"): String =
+internal fun formatDisplayNumber(dialedNumber: String, countryIso: String = PhoneNumberSanitizer.DEFAULT_REGION): String =
     PhoneNumberSanitizer.formatDisplayNumber(dialedNumber, countryIso)

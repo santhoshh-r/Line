@@ -1,5 +1,6 @@
 package com.aura.phone.core.contacts
 
+import com.aura.phone.core.screening.PhoneNumberNormalizer
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -78,11 +79,11 @@ object VcfContactService {
         val drafts = parseVcards(inputStream)
         if (drafts.isEmpty()) return@withContext VcfImportResult(0, 0, 0)
 
-        val existingKeys = existingContacts.mapTo(HashSet()) { c ->
-            duplicateSignature(
-                c.displayName,
-                c.phones.map { it.number }
-            )
+        val existingKeys = HashSet<String>()
+        for (contact in existingContacts) {
+            val keys = contact.phones.map { PhoneNumberNormalizer.contactKey(it.number) }.filter { it.isNotBlank() }
+            if (keys.isEmpty()) existingKeys.add(duplicateSignature(contact.displayName, emptyList()))
+            else existingKeys.addAll(keys)
         }
 
         var imported = 0
@@ -99,8 +100,9 @@ object VcfContactService {
                 nickname = draft.nickname,
                 company = draft.company
             )
-            val sig = duplicateSignature(resolvedName, draft.phones.map { it.number })
-            if (sig.isNotBlank() && !existingKeys.add(sig)) {
+            val keys = draft.phones.map { PhoneNumberNormalizer.contactKey(it.number) }
+                .filter { it.isNotBlank() }.ifEmpty { listOf(duplicateSignature(resolvedName, emptyList())) }
+            if (keys.any { it.isNotBlank() && it in existingKeys }) {
                 skipped++
                 continue
             }
@@ -108,6 +110,7 @@ object VcfContactService {
                 draft.copy(accountName = accountName, accountType = accountType)
             )
             if (createdId != null) {
+                existingKeys.addAll(keys)
                 imported++
             } else {
                 failed++
@@ -176,12 +179,11 @@ object VcfContactService {
         runCatching { context.startActivity(chooser) }
     }
 
-    internal fun duplicateSignature(displayName: String, numbers: List<String>): String {
+    internal fun duplicateSignature(displayName: String, numbers: List<String>, region: String = "IN"): String {
         val normName = displayName.trim().lowercase().replace(Regex("""\s+"""), " ")
         val normNums = numbers
-            .map { num -> num.filter { it.isDigit() } }
+            .map { PhoneNumberNormalizer.contactKey(it, region) }
             .filter { it.isNotEmpty() }
-            .map { if (it.length >= 10) it.takeLast(10) else it }
             .distinct()
             .sorted()
             .joinToString(",")

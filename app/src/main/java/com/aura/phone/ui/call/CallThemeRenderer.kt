@@ -77,7 +77,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.Locale
 
 @Suppress("UNUSED_PARAMETER")
 fun isCallScreenThemeLight(
@@ -95,9 +94,8 @@ data class ResolvedCallerIdentity(
 )
 
 fun resolveCallerIdentity(call: CallSnapshot): ResolvedCallerIdentity {
-    val country = runCatching { Locale.getDefault().country.ifBlank { "US" } }.getOrDefault("US")
     val formattedNum = if (call.number.isNotBlank()) {
-        PhoneNumberSanitizer.formatDisplayNumber(call.number, country)
+        PhoneNumberSanitizer.formatDisplayNumber(call.number)
     } else ""
 
     val rawName = if (call.isSavedContact) {

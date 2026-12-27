@@ -153,7 +153,7 @@ class ContactsAndShortcutsParityTest {
         assertEquals("First programmer", restored.notes)
 
         val sigA = VcfContactService.duplicateSignature("Ada Lovelace", listOf("+1 (555) 234-5678"))
-        val sigB = VcfContactService.duplicateSignature("  ada   lovelace ", listOf("5552345678"))
+        val sigB = VcfContactService.duplicateSignature("  ada   lovelace ", listOf("5552345678"), region = "US")
         assertEquals(sigA, sigB)
     }
 

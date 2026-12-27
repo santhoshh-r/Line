@@ -1,5 +1,6 @@
 package com.aura.phone.ui
 
+import com.aura.phone.core.screening.PhoneNumberNormalizer
 import com.aura.phone.core.designsystem.theme.accentStyle
 import android.Manifest
 import android.content.Context
@@ -450,10 +451,18 @@ class MainActivity : ComponentActivity() {
                     editorAggregatedNumbers = emptyList()
                 }
 
+                val savedContact = remember(directory, dialedNumber) {
+                    directory.phoneIndex[PhoneNumberNormalizer.contactKey(dialedNumber)]
+                }
+
                 fun openAddNumberOptions(rawNumber: String, fromDialpadSheet: Boolean = false) {
                     val validated = ContactWriteOperations.validateNumberForSave(rawNumber, defaultRegionIso)
                     if (validated == null) {
                         Toast.makeText(this@MainActivity, "Cannot save private or invalid number", Toast.LENGTH_SHORT).show()
+                        return
+                    }
+                    directory.phoneIndex[validated.canonicalKey]?.let { owner ->
+                        Toast.makeText(this@MainActivity, "Already saved to " + owner.displayName, Toast.LENGTH_SHORT).show()
                         return
                     }
                     reopenDialpadAfterAddFlow = fromDialpadSheet
@@ -836,6 +845,7 @@ class MainActivity : ComponentActivity() {
                                             contacts = contacts,
                                             preloadedAllLogs = visibleLogs,
                                             preparedData = recentData,
+                                            formatPhoneNumbers = appSettings.formatPhoneNumbers,
                                             preloadedContactIndex = directory.phoneIndex,
                                             simAccounts = availableSims,
                                             callExtrasRepository = callExtrasRepository,
@@ -968,6 +978,8 @@ class MainActivity : ComponentActivity() {
                                             dialpadTonesEnabled = appSettings.dialpadTones,
                                             hapticEnabled = appSettings.hapticFeedback,
                                             hideDialpadLetters = appSettings.hideDialpadLetters,
+                                            savedContactName = savedContact?.displayName,
+                                            formatPhoneNumbers = appSettings.formatPhoneNumbers,
                                             onNumberChange = { dialedNumber = it },
                                             onSecretCodeDetected = { secretInput ->
                                                 val res = SpecialCodeDispatcher.dispatch(
@@ -1063,6 +1075,8 @@ class MainActivity : ComponentActivity() {
                             dialpadTonesEnabled = appSettings.dialpadTones,
                             hapticEnabled = appSettings.hapticFeedback,
                             hideDialpadLetters = appSettings.hideDialpadLetters,
+                            savedContactName = savedContact?.displayName,
+                            formatPhoneNumbers = appSettings.formatPhoneNumbers,
                             hasContactsPermission = hasContactsPerm,
                             onPlaceCall = makeCall,
                             onAddContact = { num ->
@@ -1334,7 +1348,7 @@ class MainActivity : ComponentActivity() {
                                 appendedPhoneIndex = editorAppendedPhoneIndex,
                                 isReadOnlyContact = editorIsReadOnly,
                                 existingAggregatedNumbers = editorAggregatedNumbers,
-                                allContactsForDuplicateCheck = contacts,
+                                phoneIndex = directory.phoneIndex,
                                 onSaved = { savedId ->
                                     val shouldClearDialpad = clearDialpadOnEditorSave
                                     contactEditorDraft = null
@@ -1557,14 +1571,7 @@ class MainActivity : ComponentActivity() {
                                     if (bannerCall.number.isBlank()) {
                                         null
                                     } else {
-                                        val digits = bannerCall.number.filter(Char::isDigit)
-                                        val matched = directory.phoneIndex[bannerCall.number.trim()]
-                                            ?: if (digits.length >= 10) {
-                                                directory.phoneIndex[digits.takeLast(10)]
-                                            } else {
-                                                directory.phoneIndex[digits]
-                                            }
-                                        matched?.photoUri
+                                        directory.phoneIndex[PhoneNumberNormalizer.contactKey(bannerCall.number)]?.photoUri
                                     }
                                 }
                                 IncomingCallBanner(

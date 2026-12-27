@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
+import com.google.i18n.phonenumbers.PhoneNumberUtil
 
 /**
  * High-performance, authoritative phone number sanitization and formatting engine.
@@ -22,6 +23,7 @@ import android.telephony.TelephonyManager
  * - Bounding input length to 64 characters to prevent buffer exploits (EC-351..EC-375)
  */
 object PhoneNumberSanitizer {
+    const val DEFAULT_REGION = "IN"
 
     private val BIDI_CONTROL_REGEX = "[\u200B-\u200F\uFEFF\u0000\u202A-\u202E\u2066-\u2069]".toRegex()
     private val LINE_WHITESPACE_REGEX = "[\r\n\t]".toRegex()
@@ -29,6 +31,8 @@ object PhoneNumberSanitizer {
 
     fun sanitizePhoneNumber(input: String): String {
         if (input.isBlank()) return ""
+
+        if (input.all { it in '0'..'9' || it in "+*#,;" }) return input.take(64)
 
         val stripped = input
             .replace(BIDI_CONTROL_REGEX, "")
@@ -67,7 +71,7 @@ object PhoneNumberSanitizer {
                         in 'P'..'S' -> sb.append('7')
                         in 'T'..'V' -> sb.append('8')
                         in 'W'..'Z' -> sb.append('9')
-                        else -> sb.append(ch)
+                        else -> sb.append(ch.digitToIntOrNull()?.digitToChar() ?: ch)
                     }
                 }
             }
@@ -75,12 +79,40 @@ object PhoneNumberSanitizer {
         return sb.toString().take(64)
     }
 
-    fun formatDisplayNumber(dialedNumber: String, countryIso: String = "US"): String {
+    fun formatDisplayNumber(dialedNumber: String, countryIso: String = DEFAULT_REGION): String {
         if (dialedNumber.isBlank()) return ""
         // Preserve USSD codes (*#06#, *123#) and DTMF pause/wait (, and ;) verbatim
         if (dialedNumber.contains('*') || dialedNumber.contains('#') ||
             dialedNumber.contains(',') || dialedNumber.contains(';')) {
             return dialedNumber
+        }
+        if (countryIso.equals(DEFAULT_REGION, ignoreCase = true)) {
+            val compact = dialedNumber.filterNot { it in " ()-." }
+            val prefix = when {
+                compact.startsWith("+91") -> "+91 "
+                compact.startsWith("0091") -> "0091 "
+                compact.startsWith("91") && compact.length == 12 -> "91 "
+                compact.startsWith("0") && !compact.startsWith("00") -> "0"
+                else -> ""
+            }
+            val national = compact.drop(prefix.trim().length)
+            if (national.length in 7..10 && national.all { it in '0'..'9' }) {
+                if (national.length == 10) {
+                    // Some STD codes (e.g. Bengaluru 080) also start with a mobile digit.
+                    val grouped = runCatching {
+                        val util = PhoneNumberUtil.getInstance()
+                        val parsed = util.parse("+91" + national, DEFAULT_REGION)
+                        if (util.getNumberType(parsed) == PhoneNumberUtil.PhoneNumberType.FIXED_LINE) {
+                            util.format(parsed, PhoneNumberUtil.PhoneNumberFormat.INTERNATIONAL).removePrefix("+91 ")
+                        } else null
+                    }.getOrNull()
+                    if (grouped?.filter(Char::isDigit) == national) return prefix + grouped
+                }
+                if (national.first() in '6'..'9') {
+                    return prefix + national.take(5) + " " + national.drop(5)
+                }
+            }
+            if (!compact.startsWith("+") || compact.startsWith("+91")) return dialedNumber
         }
         return try {
             val formattedWithLocale = PhoneNumberUtils.formatNumber(dialedNumber, countryIso)

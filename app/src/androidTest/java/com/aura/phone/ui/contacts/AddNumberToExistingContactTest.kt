@@ -187,6 +187,29 @@ class AddNumberToExistingContactTest {
     }
 
     @Test
+    fun newContactShowsExistingOwnerAndDisablesSave() {
+        val owner = ContactItem(10L, "owner", "Existing contact",
+            phones = listOf(ContactPhone("+91 98765 43210", "+919876543210")))
+        val draft = EditableContactDraft(firstName = "New contact",
+            phones = listOf(EditableContactPhone("09876543210")))
+        val repo = FakeAppendContactsRepository()
+        val index = indexContactPhones(listOf(owner))
+        composeRule.setContent {
+            AuraTheme(reducedMotion = true) {
+                ContactEditorOverlay(
+                    initialDraft = draft,
+                    contactsRepository = repo,
+                    phoneIndex = index,
+                    onSaved = {},
+                    onDismiss = {}
+                )
+            }
+        }
+        composeRule.onNodeWithText("Already saved to Existing contact").assertExists()
+        composeRule.onNodeWithText("Save").assertIsNotEnabled()
+    }
+
+    @Test
     fun editorBlocksDuplicateAndReadOnlyAndHandlesCancelAndErrors() {
         // 1. Duplicate in same contact disables Save
         val dupRepo = FakeAppendContactsRepository()

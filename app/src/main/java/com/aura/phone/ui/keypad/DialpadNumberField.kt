@@ -56,7 +56,6 @@ import com.aura.phone.R
 import com.aura.phone.core.telecom.PhoneNumberSanitizer
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 
 private const val SINGLE_DIAL_CHARS = "0123456789+*#,;"
 
@@ -260,6 +259,7 @@ fun DialpadNumberField(
     textStyle: TextStyle,
     selectionAccentColor: Color,
     modifier: Modifier = Modifier,
+    formatPhoneNumbers: Boolean = true,
     onInvalidPaste: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -271,9 +271,7 @@ fun DialpadNumberField(
     var emptyPasteToolbarShown by remember { mutableStateOf(false) }
     var fieldBoundsInWindow by remember { mutableStateOf<Rect?>(null) }
 
-    val countryIso = remember {
-        runCatching { Locale.getDefault().country.ifBlank { "US" } }.getOrDefault("US")
-    }
+    val countryIso = PhoneNumberSanitizer.DEFAULT_REGION
     val currentValue by rememberUpdatedState(value)
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     val defaultInvalidFeedback: () -> Unit = {
@@ -326,8 +324,8 @@ fun DialpadNumberField(
         }
     }
 
-    val visualTransformation = remember(countryIso) {
-        PhoneNumberVisualTransformation(countryIso)
+    val visualTransformation = remember(countryIso, formatPhoneNumbers) {
+        if (formatPhoneNumbers) PhoneNumberVisualTransformation(countryIso) else VisualTransformation.None
     }
     val selectionColors = remember(selectionAccentColor) {
         TextSelectionColors(

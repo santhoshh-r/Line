@@ -1,5 +1,6 @@
 package com.aura.phone.ui.contacts
 
+import com.aura.phone.core.screening.PhoneNumberNormalizer
 import androidx.core.net.toUri
 import com.aura.phone.ui.navigation.predictiveBack
 import com.aura.phone.core.designsystem.theme.accentStyle
@@ -269,7 +270,7 @@ fun ContactEditorOverlay(
     appendedPhoneIndex: Int? = null,
     isReadOnlyContact: Boolean = false,
     existingAggregatedNumbers: List<String> = emptyList(),
-    allContactsForDuplicateCheck: List<ContactItem> = emptyList(),
+    phoneIndex: Map<String, ContactItem> = emptyMap(),
     onSaved: (Long?) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -438,24 +439,23 @@ fun ContactEditorOverlay(
             }
         }
     }
-    val appendedOtherContactMatch = remember(
-        currentAppendedIndex,
-        appendedEntry?.number,
-        allContactsForDuplicateCheck,
-        initialDraft.contactId,
-        defaultRegionIso
-    ) {
-        val candidate = appendedEntry?.number?.trim().orEmpty()
-        val cid = initialDraft.contactId
-        if (currentAppendedIndex == null || cid == null || candidate.isEmpty() || appendedValidationError != null) {
-            null
-        } else {
-            ContactWriteOperations.findOtherContactWithNumber(
-                contacts = allContactsForDuplicateCheck,
-                candidateNumber = candidate,
-                excludeContactId = cid,
-                defaultRegionIso = defaultRegionIso
-            )
+    val originalKeys = remember(initialDraft, appendedPhoneIndex) {
+        if (initialDraft.contactId == null) emptySet() else initialDraft.phones
+            .filterIndexed { index, _ -> index != appendedPhoneIndex }
+            .mapTo(HashSet()) { PhoneNumberNormalizer.contactKey(it.number) }
+    }
+    val phoneErrors = remember(phones, phoneIndex, originalKeys, currentAppendedIndex, appendedValidationError) {
+        val seen = HashSet<String>()
+        phones.mapIndexed { index, phone ->
+            val key = PhoneNumberNormalizer.contactKey(phone.number)
+            val owner = phoneIndex[key]
+            when {
+                index == currentAppendedIndex && appendedValidationError != null -> appendedValidationError
+                key.isEmpty() -> null
+                !seen.add(key) -> "Number already entered"
+                key in originalKeys || owner == null -> null
+                else -> "Already saved to " + owner.displayName
+            }
         }
     }
 
@@ -466,7 +466,7 @@ fun ContactEditorOverlay(
         phones.any { it.number.isNotBlank() } ||
         emails.any { it.address.isNotBlank() }
 
-    val canSave = !isSaving && !isReadOnlyContact && appendedValidationError == null && hasContentToSave
+    val canSave = !isSaving && !isReadOnlyContact && phoneErrors.all { it == null } && hasContentToSave
 
     fun onlyAppendedPhoneChanged(): Boolean {
         val idx = currentAppendedIndex ?: return false
@@ -889,18 +889,14 @@ fun ContactEditorOverlay(
                                     modifier = Modifier.weight(1f)
                                 )
                             }
-                            if (idx == currentAppendedIndex) {
-                                val warnText = appendedValidationError
-                                    ?: appendedOtherContactMatch?.let { "Also saved under ${it.displayName}" }
-                                if (warnText != null) {
-                                    Text(
-                                        text = warnText,
-                                        fontFamily = NeutralSansFamily,
-                                        fontSize = 12.sp,
-                                        color = if (appendedValidationError != null) palette.missedCallRed else palette.accentPeach,
-                                        modifier = Modifier.padding(start = 44.dp, end = 16.dp, bottom = 8.dp)
-                                    )
-                                }
+                            phoneErrors.getOrNull(idx)?.let { warnText ->
+                                Text(
+                                    text = warnText,
+                                    fontFamily = NeutralSansFamily,
+                                    fontSize = 12.sp,
+                                    color = palette.missedCallRed,
+                                    modifier = Modifier.padding(start = 44.dp, end = 16.dp, bottom = 8.dp)
+                                )
                             }
                             SheetHairlineDivider()
                         }
