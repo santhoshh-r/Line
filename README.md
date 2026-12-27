@@ -4,8 +4,8 @@
   <p>A native Android dialer with custom contact posters and a distinctive Vice City-inspired interface.</p>
   <p>
     <a href="https://get-line.pages.dev">Website</a> ·
-    <a href="https://github.com/santjsx/Line/releases/download/v1.0.18/Line-v1.0.18.apk">Download APK (v1.0.18)</a> ·
-    <a href="https://github.com/santjsx/Line/releases/tag/v1.0.18">Release notes</a>
+    <a href="https://github.com/santjsx/Line/releases/download/v1.0.19/Line-v1.0.19.apk">Download APK (v1.0.19)</a> ·
+    <a href="https://github.com/santjsx/Line/releases/tag/v1.0.19">Release notes</a>
   </p>
 </div>
 
@@ -16,15 +16,15 @@
   <img src="docs/assets/screenshots/calling.webp" alt="Active call screen" width="205" />
 </p>
 
-## What's new in v1.0.18
+## What's new in v1.0.19
 
-Line’s new borderless handset and dot stay the same size across all seven icon shapes. The launcher, splash screen, and Settings previews now share the same artwork in every theme.
-
-[Try all 49 combinations on the website](https://get-line.pages.dev/#themes)
+Line formats local numbers for India and recognizes **98765 43210** and **+91 98765 43210** as the same number. When a number is already saved, the contact editor shows who it belongs to and prevents a duplicate. Existing contacts stay intact.
 
 ## Themes
 
 Choose **Settings → Theme** to change the dialer, splash screen, and launcher colors. GTA VI is the default. The other six themes pair true-black backgrounds with gradient accents.
+
+[Try all 49 combinations on the website](https://get-line.pages.dev/#themes)
 
 ![GTA VI, OLED – Gradient, Arctic Glow, Cherry Mist, Sunset Core, Violet Haze, Midnight Shift](docs/assets/screenshots/themes.png)
 
