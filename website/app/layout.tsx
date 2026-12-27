@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   title: { default: title, template: "%s | Line" },
   description,
   alternates: { canonical: "/" },
-  icons: { icon: "/assets/logo.png", apple: "/assets/logo.png" },
+  icons: { icon: "/assets/favicon.svg", apple: "/assets/apple-touch-icon.png" },
   openGraph: { type: "website", url: "/", siteName: "Line", title, description, images },
   twitter: { card: "summary_large_image", title, description, images },
 };

@@ -1,0 +1,43 @@
+{
+  "handset": "M24 26H58A50 50 0 0 1 108 76V79L74 113A126 126 0 0 0 143 182L177 148H180A50 50 0 0 1 230 198V232H190A166 166 0 0 1 24 66Z",
+  "dot": "M142 77A37 37 0 1 0 216 77A37 37 0 1 0 142 77Z",
+  "colors": {
+    "vice-city": [
+      "#FFD29C",
+      "#F58CB2"
+    ],
+    "oled-gradient": [
+      "#FF81BC",
+      "#FFAF75"
+    ],
+    "arctic-glow": [
+      "#73D9FF",
+      "#AFECFF"
+    ],
+    "cherry-mist": [
+      "#FF739F",
+      "#FFC1D6"
+    ],
+    "sunset-core": [
+      "#FF8948",
+      "#FFD687"
+    ],
+    "violet-haze": [
+      "#BB99FF",
+      "#E1CAFF"
+    ],
+    "midnight-shift": [
+      "#889CFF",
+      "#C8D2FF"
+    ]
+  },
+  "shapes": {
+    "system-default": "M31 0H69A31 31 0 0 1 100 31V69A31 31 0 0 1 69 100H31A31 31 0 0 1 0 69V31A31 31 0 0 1 31 0Z",
+    "circle": "M0 50A50 50 0 1 0 100 50A50 50 0 1 0 0 50Z",
+    "rounded-square": "M19 0H81A19 19 0 0 1 100 19V81A19 19 0 0 1 81 100H19A19 19 0 0 1 0 81V19A19 19 0 0 1 19 0Z",
+    "squircle": "M50 0C91 0 100 9 100 50S91 100 50 100 0 91 0 50 9 0 50 0Z",
+    "teardrop": "M50 0A50 50 0 1 0 50 100H91Q100 100 100 91V50A50 50 0 0 0 50 0Z",
+    "hexagon": "M50 0L100 25V75L50 100 0 75V25Z",
+    "rounded-hexagon": "M38 3Q50 -3 62 3L89 17Q100 23 100 36V64Q100 77 89 83L62 97Q50 103 38 97L11 83Q0 77 0 64V36Q0 23 11 17Z"
+  }
+}

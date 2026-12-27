@@ -1,46 +1,12 @@
 import type { SVGProps } from "react";
 
-/**
- * Exact approved Line brand artwork from `app/src/main/res/drawable/ic_aura_launcher.xml`
- * preserved on its native 512x512 geometry.
- */
-export function LineBrandMark({
-  className = "h-7 w-7",
-  rounded = true,
-}: {
-  className?: string;
-  rounded?: boolean;
-}) {
+import direct from "@/lib/direct.json";
+
+export function LineBrandMark({ className = "h-7 w-7" }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 512 512"
-      className={className}
-      aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <linearGradient id="line-mark-bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#15111F" />
-          <stop offset="0.55" stopColor="#0D0B14" />
-          <stop offset="1" stopColor="#09090E" />
-        </linearGradient>
-        <linearGradient id="line-mark-sunset" x1="77" y1="61" x2="450" y2="450" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#FFC58C" />
-          <stop offset="0.55" stopColor="#F58E99" />
-          <stop offset="1" stopColor="#EA7FB5" />
-        </linearGradient>
-      </defs>
-      <rect
-        width="512"
-        height="512"
-        rx={rounded ? 112 : 0}
-        fill="url(#line-mark-bg)"
-      />
-      <path
-        d="M148,150 C148,131 163,116 182,116 C201,116 216,131 216,150 L216,196 C216,254 250,294 308,302 L344,307 C362,310 375,325 375,343 C375,363 359,378 339,378 L268,378 C190,378 148,326 148,246 Z"
-        fill="url(#line-mark-sunset)"
-      />
-      <circle cx="332" cy="196" r="34" fill="#FFC58C" />
+    <svg viewBox="0 0 256 256" className={className} aria-hidden="true" focusable="false">
+      <path d={direct.handset} fill={direct.colors[0]} />
+      <path d={direct.dot} fill={direct.colors[1]} />
     </svg>
   );
 }

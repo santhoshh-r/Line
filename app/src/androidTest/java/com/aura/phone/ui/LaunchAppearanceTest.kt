@@ -63,7 +63,7 @@ class LaunchAppearanceTest {
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             .setPackage(context.packageName)
         val dial = Intent(Intent.ACTION_DIAL).setPackage(context.packageName)
-        val images = mutableListOf<Bitmap>()
+        val images = mutableMapOf<Pair<ThemeMode, AppIconShape>, Bitmap>()
         try {
             val combinations = ThemeMode.entries.flatMap { mode -> AppIconShape.entries.map { mode to it } }
             assertEquals(49, combinations.size)
@@ -78,19 +78,32 @@ class LaunchAppearanceTest {
                 val icon = entry.loadIcon(pm)
                 assertEquals(shape == AppIconShape.SYSTEM_DEFAULT, icon is AdaptiveIconDrawable)
                 val bitmap = icon.toBitmap(192, 192)
+                // The system mask may match a custom shape. Compare the foreground independently.
+                val reference = images[mode to AppIconShape.SYSTEM_DEFAULT] ?: bitmap
+                var differences = 0
+                for (y in 0 until 192) for (x in 0 until 192) {
+                    fun ink(image: Bitmap) = (image.getPixel(x, y) shr 16 and 255) > 64
+                    if (ink(reference) != ink(bitmap)) differences++
+                }
+                // Allow slight differences in edge antialiasing between framework renderers.
+                assertTrue("$mode $shape mark changed by $differences pixels", differences < 200)
                 if (shape != AppIconShape.SYSTEM_DEFAULT) {
-                    // Sample inside the icon bounds but outside the custom outline.
-                    assertEquals("$mode $shape outer background", 0, bitmap.getPixel(4, 96) ushr 24)
+                    assertEquals(0, bitmap.getPixel(0, 0) ushr 24)
+                    for ((x, y) in listOf(96 to 0, 96 to 191, 0 to 96, 191 to 96)) {
+                        assertTrue("$mode $shape edge", bitmap.getPixel(x, y) ushr 24 > 127)
+                    }
                 }
                 if (shape == AppIconShape.TEARDROP) {
-                    assertEquals(0, bitmap.getPixel(153, 39) ushr 24)
-                    assertEquals(255, bitmap.getPixel(153, 153) ushr 24)
+                    assertEquals(0, bitmap.getPixel(180, 12) ushr 24)
+                    assertEquals(255, bitmap.getPixel(180, 180) ushr 24)
                 }
                 if (images.size < combinations.size) {
-                    assertTrue(images.none { it.sameAs(bitmap) })
-                    images.add(bitmap)
+                    assertTrue(images.none { (key, image) ->
+                        (key.first != mode || key.second != AppIconShape.SYSTEM_DEFAULT) && image.sameAs(bitmap)
+                    })
+                    images[mode to shape] = bitmap
                 } else {
-                    assertTrue(images.first().sameAs(bitmap))
+                    assertTrue(images.getValue(mode to shape).sameAs(bitmap))
                 }
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

@@ -27,7 +27,7 @@ export function IcomatMinimalHero() {
             transition={{ duration: 0.24, ease: EASE }}
             className="mb-6 flex items-center gap-3"
           >
-            <LineBrandMark className="h-9 w-9 rounded-xl border border-white/10" />
+            <LineBrandMark className="h-9 w-9" />
             <span className="text-sm font-medium tracking-wide text-[#BDAABD]">Line 1.0</span>
           </motion.div>
 

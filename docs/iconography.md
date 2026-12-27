@@ -1,5 +1,21 @@
 # Line Signature Iconography
 
+## Direct launcher and brand mark
+
+The handset and dot use the same paths in the Android launcher, splash screen,
+website header, and icon picker. Edit [direct.json](../app/artwork/direct.json),
+then run `node website/scripts/brand.mjs` from the repository root with the
+website dependencies installed. The generator checks each 192 px preview for
+matching foreground pixels across masks and full-width, full-height plates.
+Refresh the social preview separately if the header changes.
+
+The original symbol canvas occupies 42/64 of the tile, centered without
+per-shape adjustments. Android shows the central 72 dp of a 108 dp adaptive
+layer. Custom shapes expand only that foreground by 25% on each side to match.
+Keep plates solid black and borderless. The default shape in the web preview is
+illustrative. Device launchers control their own adaptive mask and may normalize
+legacy icons. The 24 dp UI rules below apply to controls, not this logo.
+
 Line uses a custom **Line Signature** icon system (`ic_line_*`) authored as pure Android `VectorDrawable` XML assets under `app/src/main/res/drawable/` and rendered via [`LineIcon`](../app/src/main/java/com/aura/phone/core/designsystem/components/LineIcon.kt).
 
 ## Master Geometry & Rendering Spec
