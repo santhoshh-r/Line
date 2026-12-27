@@ -4,8 +4,8 @@
   <p>A native Android dialer with custom contact posters and a distinctive Vice City-inspired interface.</p>
   <p>
     <a href="https://get-line.pages.dev">Website</a> ·
-    <a href="https://github.com/santjsx/Line/releases/download/v1.0.17/Line-v1.0.17.apk">Download APK (v1.0.17)</a> ·
-    <a href="https://github.com/santjsx/Line/releases/tag/v1.0.17">Release notes</a>
+    <a href="https://github.com/santjsx/Line/releases/download/v1.0.18/Line-v1.0.18.apk">Download APK (v1.0.18)</a> ·
+    <a href="https://github.com/santjsx/Line/releases/tag/v1.0.18">Release notes</a>
   </p>
 </div>
 
@@ -16,9 +16,9 @@
   <img src="docs/assets/screenshots/calling.webp" alt="Active call screen" width="205" />
 </p>
 
-## What's new in v1.0.17
+## What's new in v1.0.18
 
-More reliable locked incoming calls when interrupted by pocket mode or screen-off guards (such as on OnePlus OxygenOS), keeping the full-screen intent active until the call screen is visible. Also includes the realigned **Slide to answer** control with theme gradient text from v1.0.16.
+Line’s new borderless handset and dot stay the same size across all seven icon shapes. The launcher, splash screen, and Settings previews now share the same artwork in every theme.
 
 [Try all 49 combinations on the website](https://get-line.pages.dev/#themes)
 
