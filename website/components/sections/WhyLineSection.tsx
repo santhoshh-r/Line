@@ -63,7 +63,7 @@ export function WhyLineSection() {
             <h2 id="why-title">
               A phone app should respect your attention.
             </h2>
-            <p style={{ marginTop: "1.25rem" }}>
+            <p className="section-lead">
               You open your dialer every single day. It shouldn’t feel like an
               ad surface or a tracking utility. Line is a quiet alternative for
               Android that does the basics properly.

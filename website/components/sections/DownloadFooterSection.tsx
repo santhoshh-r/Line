@@ -1,17 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LINE_RELEASE as release } from "@/lib/release";
 import { DownloadLink } from "@/components/DownloadLink";
 import { CheckIcon, CopyIcon } from "@/components/icons/LineSignatureIcons";
 
 export function DownloadFooterSection() {
   const [status, setStatus] = useState<"ready" | "copied" | "failed">("ready");
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   async function copy() {
+    if (timerRef.current) clearTimeout(timerRef.current);
     try {
       await navigator.clipboard.writeText(release.apkSha256);
       setStatus("copied");
+      timerRef.current = setTimeout(() => setStatus("ready"), 2500);
     } catch {
       setStatus("failed");
     }
@@ -27,7 +36,7 @@ export function DownloadFooterSection() {
         <div>
           <span className="eyebrow">Download</span>
           <h2 id="download-title">Install Line.</h2>
-          <p style={{ marginTop: "1.15rem" }}>
+          <p className="section-lead">
             Version {release.version} for {release.minAndroid} and up.{" "}
             {release.abi}, {release.apkSizeLabel} from GitHub Releases.
           </p>
@@ -70,7 +79,12 @@ export function DownloadFooterSection() {
               download the file again.
             </p>
             <code className="checksum">{release.apkSha256}</code>
-            <button className="copy-btn" onClick={copy} aria-live="polite">
+            <button
+              type="button"
+              className="copy-btn"
+              onClick={copy}
+              aria-live="polite"
+            >
               {status === "copied" ? (
                 <>
                   <CheckIcon /> Copied
