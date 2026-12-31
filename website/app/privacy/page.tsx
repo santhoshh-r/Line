@@ -4,7 +4,7 @@ import { LINE_RELEASE } from "@/lib/release";
 
 const title = "Privacy and permissions";
 const description =
-  "How Line uses Android permissions, screens calls on your phone and checks GitHub for updates.";
+  "How Aura Phone uses Android permissions and screens calls on your device.";
 const images = ["/assets/social.png"];
 
 export const metadata: Metadata = {
@@ -23,8 +23,8 @@ export default function PrivacyPage() {
           <span className="eyebrow">Privacy</span>
           <h1>Privacy and permissions</h1>
           <p>
-            How Line handles your contacts, call history, local screening rules,
-            and update checks.
+            How Aura Phone handles your contacts, call history, and local
+            screening rules.
           </p>
         </div>
       </div>
@@ -34,45 +34,57 @@ export default function PrivacyPage() {
           <h2>On your phone</h2>
           <div className="prose">
             <p>
-              You can use Line without creating an account. Line has no
-              third-party analytics.
+              You can use Aura Phone without creating an account. Aura Phone has
+              no third-party analytics, ads, or crash reporting SDKs.
             </p>
             <p>
               <strong>Contacts and call history.</strong> Once you grant
-              permission, Line reads names and recent calls from Android’s
+              permission, Aura Phone reads names and recent calls from Android’s
               contacts and call log. These records stay on your device.
             </p>
             <p>
-              <strong>Personal settings.</strong> Line stores contact posters,
-              preferences, reminders, and blocklists locally. Where supported,
-              blocked numbers sync with Android’s system blocklist.
+              <strong>Personal settings.</strong> Aura Phone stores contact
+              posters, preferences, reminders, and blocklists locally. Where
+              supported, blocked numbers sync with Android’s system blocklist.
             </p>
             <p>
-              <strong>Call screening.</strong> Line checks trusted contacts,
-              blocked numbers, and your rules on the device. By default, it does
+              <strong>Call screening.</strong> Aura Phone checks trusted
+              contacts, blocked numbers, and your rules on the device. It does
               not send numbers to external spam services.
             </p>
           </div>
         </section>
 
         <section className="split">
-          <h2>Update checks</h2>
+          <h2>Updates and network access</h2>
           <div className="prose">
             <p>
-              When you check for updates in Settings, Line asks GitHub for the
-              latest release over HTTPS. This request excludes contacts and call
-              logs.
+              Aura Phone is updated exclusively through Google Play. The app has
+              no in-app updater, no <code>INTERNET</code> permission, and does
+              not send contacts, call logs, or usage data to any server.
+            </p>
+          </div>
+        </section>
+
+        <section className="split">
+          <h2>Data retention and deletion</h2>
+          <div className="prose">
+            <p>
+              Aura Phone does not require an account and does not store your
+              contacts or call history on developer servers. Uninstalling Aura
+              Phone or clearing its app storage deletes all local app
+              preferences, contact posters, reminders, and local screening
+              history. Your device contacts and call log remain managed by
+              Android.
             </p>
             <p>
-              Before installing an update, Line verifies the APK’s SHA-256
-              checksum and package signature.
+              Questions or privacy requests:{" "}
+              <a className="quiet-link" href="mailto:heysanthoshreddy@gmail.com">
+                heysanthoshreddy@gmail.com
+              </a>
+              .
             </p>
-            <a
-              className="quiet-link"
-              href="https://api.github.com/repos/santjsx/Line/releases/latest"
-            >
-              View the GitHub request URL
-            </a>
+            <p>Last updated: December 31, 2026.</p>
           </div>
         </section>
 
@@ -80,8 +92,8 @@ export default function PrivacyPage() {
           <h2>Licenses</h2>
           <div className="prose">
             <p>
-              Line lists its open-source dependencies and font licenses in the
-              project repository.
+              Aura Phone lists its open-source dependencies and font licenses in
+              the project repository.
             </p>
             <a className="quiet-link" href={LINE_RELEASE.noticesUrl}>
               Read third-party notices
@@ -90,7 +102,7 @@ export default function PrivacyPage() {
         </section>
 
         <Link className="quiet-link" href="/#privacy">
-          Return to Line
+          Return home
         </Link>
       </article>
     </main>

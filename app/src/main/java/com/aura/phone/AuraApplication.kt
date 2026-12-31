@@ -45,7 +45,6 @@ import com.aura.phone.core.telecom.PresentationSurfaceAdapter
 import com.aura.phone.core.telecom.ProximityController
 import com.aura.phone.core.telecom.RingtoneVolumeManager
 import com.aura.phone.core.telecom.TelecomController
-import com.aura.phone.core.updates.OtaUpdateManager
 import com.aura.phone.core.designsystem.components.prewarmPosterImage
 import com.aura.phone.core.designsystem.theme.preloadAuraFonts
 import kotlinx.coroutines.CoroutineScope
@@ -132,7 +131,6 @@ class AuraApplication : Application() {
     val settingsRepository: SettingsRepository by lazy { LocalSettingsRepository(this) }
     val callExtrasRepository by lazy { CallExtrasRepository(this) }
     val ttsAnnouncer by lazy { TTSAnnouncer(this) }
-    val otaUpdateManager by lazy { OtaUpdateManager(this) }
 
     private val appScope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
 
@@ -178,7 +176,6 @@ class AuraApplication : Application() {
     // history, contacts and poster images until the dialer itself opens.
     private val dialerWarmup by lazy {
         appScope.launch {
-            otaUpdateManager
             preloadAuraFonts(this@AuraApplication)
             (callLogRepository as? CallLogFastCache)?.warmCache()
             (contactsRepository as? SystemContactsRepository)?.warmCache()

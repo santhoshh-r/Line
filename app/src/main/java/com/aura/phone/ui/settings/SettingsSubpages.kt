@@ -126,7 +126,6 @@ internal fun SettingsSubpageHost(
     onNavigateBack: () -> Unit,
     onOpenPosterStudio: () -> Unit,
     onOpenDiagnostics: () -> Unit = {},
-    onOpenUpdates: () -> Unit = {},
     onOpenSubpage: (SettingsSubpage) -> Unit = {}
 ) {
     val palette = LocalAuraPalette.current
@@ -148,8 +147,7 @@ internal fun SettingsSubpageHost(
         SettingsSubpage.BACKUP_RESTORE -> "Backup & restore"
         SettingsSubpage.CALL_STATS -> "Call statistics"
         SettingsSubpage.TIPS_FEEDBACK -> "Tips & feedback"
-        SettingsSubpage.APP_UPDATES -> "App updates"
-        SettingsSubpage.APP_INFO -> "About Line"
+        SettingsSubpage.APP_INFO -> "About Aura Phone"
         SettingsSubpage.CALL_DIAGNOSTICS -> "Call diagnostics"
     }
 
@@ -837,7 +835,7 @@ internal fun SettingsSubpageHost(
                                 .background(palette.primarySurface)
                                 .border(0.75.dp, palette.subtleOutline, CircleShape)
                                 .clickable {
-                                    val email = Intent(Intent.ACTION_SENDTO, "mailto:".toUri()).apply {
+                                    val email = Intent(Intent.ACTION_SENDTO, "mailto:heysanthoshreddy@gmail.com".toUri()).apply {
                                         putExtra(Intent.EXTRA_SUBJECT, feedbackSubject)
                                     }
                                     runCatching { context.startActivity(email) }
@@ -946,15 +944,18 @@ internal fun SettingsSubpageHost(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = 50.dp)
-                                    .clickable(role = Role.Button) { onOpenUpdates() }
+                                    .clickable(role = Role.Button) {
+                                        val privacyIntent = Intent(Intent.ACTION_VIEW, "https://get-line.pages.dev/privacy".toUri())
+                                        runCatching { context.startActivity(privacyIntent) }
+                                    }
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Check for updates", fontFamily = NeutralSansFamily, fontSize = 15.sp, color = palette.primaryText)
+                                Text("Privacy policy", fontFamily = NeutralSansFamily, fontSize = 15.sp, color = palette.primaryText)
                                 LineIcon(
                                     iconRes = R.drawable.ic_line_chevron_right,
-                                    contentDescription = "Check for updates",
+                                    contentDescription = "Open privacy policy",
                                     tint = palette.tertiaryText,
                                     modifier = Modifier.size(18.dp)
                                 )

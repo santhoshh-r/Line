@@ -1,4 +1,4 @@
-name: Signed Release
+name: Signed Play Release
 
 on:
   push:
@@ -46,7 +46,7 @@ jobs:
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/line-release.p12"
           chmod 600 "$RUNNER_TEMP/line-release.p12"
 
-      - name: Verify unit tests, lint, and build signed release APK
+      - name: Verify unit tests, lint, and build signed release AAB
         env:
           AURA_RELEASE_KEYSTORE: ${{ runner.temp }}/line-release.p12
           AURA_RELEASE_STORE_PASSWORD: ${{ secrets.AURA_RELEASE_STORE_PASSWORD }}
@@ -54,48 +54,13 @@ jobs:
           AURA_RELEASE_KEY_PASSWORD: ${{ secrets.AURA_RELEASE_KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
-          ./gradlew testDebugUnitTest lintDebug assembleRelease --no-daemon --max-workers=2
+          ./gradlew testDebugUnitTest lintDebug bundleRelease --no-daemon --max-workers=2
 
-      - name: Verify APK signature and manifest
-        run: |
-          APKSIGNER="$(ls -1d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)"
-          VERSION_NAME="$(grep -m1 'versionName = ' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')"
-          EXPECTED_CERT="$(grep -m1 'auraReleaseCertSha256=' gradle.properties | cut -d= -f2 | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
-          APK_PATH="app/build/outputs/apk/release/Line-v${VERSION_NAME}.apk"
-          MANIFEST_PATH="app/build/outputs/apk/release/update-manifest.json"
-          test -f "$APK_PATH"
-          test -f "$MANIFEST_PATH"
-          test -n "$EXPECTED_CERT"
-          CERTS_OUT="$("$APKSIGNER" verify --verbose --print-certs "$APK_PATH")"
-          echo "$CERTS_OUT"
-          if echo "$CERTS_OUT" | grep -q "CN=Android Debug"; then
-            echo "::error::Release APK must not be signed with the debug keystore."
-            exit 1
-          fi
-          ACTUAL_CERT="$(echo "$CERTS_OUT" | grep -m1 "certificate SHA-256 digest:" | awk '{print tolower($NF)}')"
-          if [ "$ACTUAL_CERT" != "$EXPECTED_CERT" ]; then
-            echo "::error::Release APK SHA-256 ($ACTUAL_CERT) does not match expected production cert ($EXPECTED_CERT)."
-            exit 1
-          fi
-          sha256sum "$APK_PATH" "$MANIFEST_PATH"
-
-      - name: Publish release assets on tag push
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          VERSION_NAME="$(grep -m1 'versionName = ' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')"
-          APK_PATH="app/build/outputs/apk/release/Line-v${VERSION_NAME}.apk"
-          MANIFEST_PATH="app/build/outputs/apk/release/update-manifest.json"
-          if ! gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            NOTES="docs/releases/${GITHUB_REF_NAME}.md"
-            if [[ -s "$NOTES" ]]; then
-              gh release create "${GITHUB_REF_NAME}" --title "Line ${GITHUB_REF_NAME}" --notes-file "$NOTES"
-            else
-              gh release create "${GITHUB_REF_NAME}" --title "Line ${GITHUB_REF_NAME}" --generate-notes
-            fi
-          fi
-          gh release upload "${GITHUB_REF_NAME}" "$APK_PATH" "$MANIFEST_PATH" --clobber
+      - name: Upload signed AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aura-phone-release-aab
+          path: app/build/outputs/bundle/release/*.aab
 
       - name: Clean temporary signing material
         if: always()

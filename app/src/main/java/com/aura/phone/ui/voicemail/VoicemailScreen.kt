@@ -257,7 +257,7 @@ fun VoicemailScreen(
                                 text = if (isDefaultDialer) {
                                     "Your carrier has not provisioned Android Visual Voicemail on this SIM. Tap Call Voicemail above to listen via carrier voice menu."
                                 } else {
-                                    "Set Line as your default phone app to read carrier visual voicemails."
+                                    "Set Aura Phone as your default phone app to read carrier visual voicemails."
                                 },
                                 fontFamily = NeutralSansFamily,
                                 fontSize = 13.sp,

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Line</string>
+    <string name="app_name">Aura Phone</string>
     <string name="call_notification_channel_name">Active Calls</string>
     <string name="call_notification_channel_desc">Notifications for ongoing telephone calls</string>
     <string name="incoming_call_channel_name">Incoming Calls</string>
@@ -23,7 +23,7 @@
     <string name="onboarding_title">The art of conversation.</string>
     <string name="btn_set_default">Set as Default Phone</string>
     <string name="btn_continue">Continue</string>
-    <string name="status_default_granted">Line is your default phone app</string>
+    <string name="status_default_granted">Aura Phone is your default phone app</string>
     <string name="action_place_call">Place call</string>
 
     <!-- Branded Descriptions -->
@@ -33,8 +33,6 @@
     <string name="settings_feedback_subject">%1$s Feedback</string>
     <string name="settings_import_backup_desc">Import a previously exported %1$s backup file</string>
     <string name="spam_privacy_desc">All screening runs locally on your device. %1$s never uploads your contacts or call history, and logs redact phone numbers.</string>
-    <string name="ota_subtitle">Check, verify, download, and install %1$s releases in-app.</string>
-    <string name="ota_install_allowed">Allowed for %1$s</string>
     <string name="contacts_profile_hint">Set up your Me profile in Android Contacts to share your contact card directly from %1$s.</string>
     <string name="diagnostics_subject">%1$s Telecom Diagnostics (%2$s)</string>
     <string name="keypad_paste">Paste</string>

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Line</string>
+    <string name="app_name">Aura Phone</string>
     <string name="call_notification_channel_name">सक्रिय कॉल</string>
     <string name="call_notification_channel_desc">चालू टेलीफोन कॉल के लिए सूचनाएं</string>
     <string name="incoming_call_channel_name">इनकमिंग कॉल</string>
@@ -23,7 +23,7 @@
     <string name="onboarding_title">बातचीत का नया अनुभव।</string>
     <string name="btn_set_default">डिफ़ॉल्ट फ़ोन सेट करें</string>
     <string name="btn_continue">जारी रखें</string>
-    <string name="status_default_granted">Line आपका डिफ़ॉल्ट फ़ोन ऐप है</string>
+    <string name="status_default_granted">Aura Phone आपका डिफ़ॉल्ट फ़ोन ऐप है</string>
     <string name="action_place_call">कॉल करें</string>
 
     <!-- Branded Descriptions -->
@@ -33,8 +33,6 @@
     <string name="settings_feedback_subject">%1$s फ़ीडबैक</string>
     <string name="settings_import_backup_desc">पहले से निर्यात की गई %1$s बैकअप फ़ाइल आयात करें</string>
     <string name="spam_privacy_desc">सभी स्क्रीनिंग आपके डिवाइस पर ही होती है। %1$s कभी आपके संपर्क या कॉल इतिहास अपलोड नहीं करता, और लॉग में फ़ोन नंबर छिपाए जाते हैं।</string>
-    <string name="ota_subtitle">ऐप के भीतर %1$s रिलीज़ जाँचें, सत्यापित करें, डाउनलोड करें और इंस्टॉल करें।</string>
-    <string name="ota_install_allowed">%1$s के लिए अनुमत</string>
     <string name="contacts_profile_hint">%1$s से सीधे अपना कॉन्टैक्ट कार्ड साझा करने के लिए Android Contacts में अपनी Me प्रोफ़ाइल सेट करें।</string>
     <string name="diagnostics_subject">%1$s टेलीकॉम डायग्नोस्टिक्स (%2$s)</string>
     <string name="keypad_paste">पेस्ट करें</string>

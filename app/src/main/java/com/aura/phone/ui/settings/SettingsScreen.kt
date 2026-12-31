@@ -113,7 +113,6 @@ internal enum class SettingsSubpage {
     BACKUP_RESTORE,
     CALL_STATS,
     TIPS_FEEDBACK,
-    APP_UPDATES,
     APP_INFO,
     CALL_DIAGNOSTICS
 }
@@ -154,7 +153,6 @@ fun SettingsScreen(
         mutableStateOf(
             when (initialSubpage) {
                 "tips" -> SettingsSubpage.TIPS_FEEDBACK
-                "updates" -> SettingsSubpage.APP_UPDATES
                 else -> null
             }
         )
@@ -191,26 +189,16 @@ fun SettingsScreen(
         label = "SettingsSubpageTransition"
     ) { subpage ->
         if (subpage != null) {
-            when (subpage) {
-                SettingsSubpage.APP_UPDATES -> com.aura.phone.ui.updates.OtaUpdateScreen(
-                    otaManager = app.otaUpdateManager,
-                    onNavigateBack = { activeSubpage = null }
-                )
-                else -> SettingsSubpageHost(
-                    subpage = subpage,
-                    settings = settings,
-                    settingsRepository = settingsRepository,
-                    app = app,
-                    onNavigateBack = { activeSubpage = null },
-                    onOpenPosterStudio = onOpenPosterStudio,
-                    onOpenDiagnostics = { activeSubpage = SettingsSubpage.CALL_DIAGNOSTICS },
-                    onOpenSubpage = { activeSubpage = it },
-                    onOpenUpdates = {
-                        app.otaUpdateManager.checkForUpdates(isManual = true, openPopupOnSuccess = false)
-                        activeSubpage = SettingsSubpage.APP_UPDATES
-                    }
-                )
-            }
+            SettingsSubpageHost(
+                subpage = subpage,
+                settings = settings,
+                settingsRepository = settingsRepository,
+                app = app,
+                onNavigateBack = { activeSubpage = null },
+                onOpenPosterStudio = onOpenPosterStudio,
+                onOpenDiagnostics = { activeSubpage = SettingsSubpage.CALL_DIAGNOSTICS },
+                onOpenSubpage = { activeSubpage = it }
+            )
         } else {
             SettingsMainListContent(
                 settings = settings,
@@ -476,10 +464,7 @@ private fun SettingsMainListContent(
                     SettingsEntry("Tips and feedback", "Gestures, shortcuts, and support", R.drawable.ic_line_feedback) {
                         onOpenSubpage(SettingsSubpage.TIPS_FEEDBACK)
                     },
-                    SettingsEntry("App updates", "Check, download, and install OTA updates in-app", R.drawable.ic_line_update) {
-                        onOpenSubpage(SettingsSubpage.APP_UPDATES)
-                    },
-                    SettingsEntry("About Line", "Version, default dialer role, licenses", R.drawable.ic_line_info) {
+                    SettingsEntry("About Aura Phone", "Version, default dialer role, licenses", R.drawable.ic_line_info) {
                         onOpenSubpage(SettingsSubpage.APP_INFO)
                     }
                 )

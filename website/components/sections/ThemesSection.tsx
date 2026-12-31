@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 const themes = [
-  { id: "vice-city", name: "GTA VI", kind: "Default", color: "#eb85b8" },
+  { id: "vice-city", name: "Twilight", kind: "Default", color: "#eb85b8" },
   {
     id: "oled-gradient",
     name: "OLED – Gradient",
@@ -57,9 +57,9 @@ export function ThemesSection() {
           <span className="eyebrow">Themes</span>
           <h2 id="themes-title">Seven color themes.</h2>
           <p className="section-lead">
-            Pick a palette for the dialer and splash screen in Settings. GTA VI
-            is the default; the other six pair true-black OLED backgrounds with
-            restrained accents.
+            Pick a palette for the dialer and splash screen in Settings.
+            Twilight is the default; the other six pair true-black OLED
+            backgrounds with restrained accents.
           </p>
 
           <div

@@ -175,9 +175,6 @@ class MainActivity : ComponentActivity() {
     private val callExtrasRepository
         get() = (application as AuraApplication).callExtrasRepository
 
-    private val otaUpdateManager
-        get() = (application as AuraApplication).otaUpdateManager
-
     private var initialDialNumber by mutableStateOf("")
     private var openDialpadOnLaunch by mutableStateOf(false)
     private var pendingExternalActionCallNumber by mutableStateOf<String?>(null)
@@ -186,6 +183,7 @@ class MainActivity : ComponentActivity() {
     private var isDefaultDialer by mutableStateOf(false)
     private var canUseFullScreenIntent by mutableStateOf(true)
     private var hasAllPermissions by mutableStateOf(false)
+    private var showPermissionPrompt by mutableStateOf(false)
     private var providerPermissions by mutableStateOf(emptySet<String>())
     private var currentDestination by mutableStateOf(MainDestination.RECENTS)
     private var showPosterStudio by mutableStateOf(false)
@@ -243,6 +241,9 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) {
         isDefaultDialer = roleManagerHelper.isDefaultDialer()
+        if (!hasAllPermissions) {
+            permissionsLauncher.launch(requiredPermissions)
+        }
     }
 
     private val permissionsLauncher = registerForActivityResult(
@@ -290,8 +291,9 @@ class MainActivity : ComponentActivity() {
         }
 
         refreshPermissions()
-        if (!hasAllPermissions) {
-            permissionsLauncher.launch(requiredPermissions)
+        val onboardingPrefs = getSharedPreferences("aura_onboarding_prefs", MODE_PRIVATE)
+        if (!hasAllPermissions && !onboardingPrefs.getBoolean("seen_permission_prompt", false)) {
+            showPermissionPrompt = true
         }
 
         setContent {
@@ -319,22 +321,17 @@ class MainActivity : ComponentActivity() {
                 }
                 val sessionState by telecomController.sessionState.collectAsState()
                 val presentationState by callPresentationCoordinator.state.collectAsState()
-                val otaState by otaUpdateManager.state.collectAsState()
                 val keyguardManager = remember { getSystemService(android.app.KeyguardManager::class.java) }
                 var isKeyguardLocked by remember { mutableStateOf(keyguardManager?.isKeyguardLocked == true) }
-                var updateHostResumed by remember { mutableStateOf(false) }
                 var foregroundResumeNonce by remember { mutableIntStateOf(0) }
                 val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
                 DisposableEffect(lifecycleOwner, keyguardManager) {
                     val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-                        if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) updateHostResumed = false
                         if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME ||
                             event == androidx.lifecycle.Lifecycle.Event.ON_START
                         ) {
                             isKeyguardLocked = keyguardManager?.isKeyguardLocked == true
-                            otaUpdateManager.refreshPermissionState()
                             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                                updateHostResumed = true
                                 foregroundResumeNonce++
                             }
                         }
@@ -1431,6 +1428,65 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
+                        if (showPermissionPrompt) {
+                            androidx.compose.material3.AlertDialog(
+                                onDismissRequest = {
+                                    getSharedPreferences("aura_onboarding_prefs", MODE_PRIVATE)
+                                        .edit()
+                                        .putBoolean("seen_permission_prompt", true)
+                                        .apply()
+                                    showPermissionPrompt = false
+                                },
+                                containerColor = palette.bottomSheet,
+                                title = {
+                                    Text(
+                                        text = "Permissions for calling",
+                                        style = accentStyle(palette.primaryText),
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                },
+                                text = {
+                                    Text(
+                                        text = "Aura Phone uses Phone, Call Log, Contacts, and Notifications to place calls, identify callers, and display recent history. All data stays on your device. You can also set Aura Phone as your default phone app next.",
+                                        fontFamily = NeutralSansFamily,
+                                        fontSize = 14.sp,
+                                        color = palette.secondaryText
+                                    )
+                                },
+                                confirmButton = {
+                                    androidx.compose.material3.TextButton(
+                                        onClick = {
+                                            getSharedPreferences("aura_onboarding_prefs", MODE_PRIVATE)
+                                                .edit()
+                                                .putBoolean("seen_permission_prompt", true)
+                                                .apply()
+                                            showPermissionPrompt = false
+                                            if (!roleManagerHelper.isDefaultDialer()) {
+                                                roleManagerHelper.requestDefaultDialer(roleLauncher)
+                                            } else {
+                                                permissionsLauncher.launch(requiredPermissions)
+                                            }
+                                        }
+                                    ) {
+                                        Text("Continue", style = accentStyle(palette.primaryText), fontWeight = FontWeight.SemiBold)
+                                    }
+                                },
+                                dismissButton = {
+                                    androidx.compose.material3.TextButton(
+                                        onClick = {
+                                            getSharedPreferences("aura_onboarding_prefs", MODE_PRIVATE)
+                                                .edit()
+                                                .putBoolean("seen_permission_prompt", true)
+                                                .apply()
+                                            showPermissionPrompt = false
+                                        }
+                                    ) {
+                                        Text("Not now", fontFamily = NeutralSansFamily, color = palette.secondaryText)
+                                    }
+                                }
+                            )
+                        }
+
                         // Pre-call SIM Picker with "Use this as default SIM" when no default is set
                         pendingSimCallNumber?.let { targetNumber ->
                             if (availableSims.isNotEmpty()) {
@@ -1462,76 +1518,6 @@ class MainActivity : ComponentActivity() {
                             } else {
                                 pendingSimCallNumber = null
                             }
-                        }
-
-                        // Native In-App Update Prompt (strictly suppressed during calls, lock screen, and editors)
-                        val hasActiveOrIncomingCall = sessionState.calls.any { !it.state.isTerminated }
-                        val hasBlockingSurfaceForUpdate = !updateHostResumed || hasActiveOrIncomingCall ||
-                            presentationState.isFullScreenVisible ||
-                            isKeyguardLocked ||
-                            showDialpad ||
-                            showSearchScreen ||
-                            showSettingsScreen ||
-                            showSpamShield ||
-                            showPosterStudio ||
-                            showRemindersSheet ||
-                            contactEditorDraft != null ||
-                            pendingAddNumber != null ||
-                            showAddToExistingPicker ||
-                            pendingConfirmCall != null ||
-                            pendingSimCallNumber != null ||
-                            ussdDialogState != null ||
-                            pendingContactDetail != null
-
-                        LaunchedEffect(
-                            hasBlockingSurfaceForUpdate,
-                            hasActiveOrIncomingCall,
-                            presentationState.isFullScreenVisible,
-                            isKeyguardLocked,
-                            foregroundResumeNonce
-                        ) {
-                            otaUpdateManager.onForegroundSafetyChanged(
-                                isSafe = !hasBlockingSurfaceForUpdate,
-                                interruptedByCallOrLock = hasActiveOrIncomingCall || presentationState.isFullScreenVisible || isKeyguardLocked
-                            )
-                        }
-
-                        LaunchedEffect(otaState.pendingInstallerConfirmIntent, hasBlockingSurfaceForUpdate) {
-                            if (otaState.pendingInstallerConfirmIntent != null && !hasBlockingSurfaceForUpdate) {
-                                val confirmIntent = otaUpdateManager.consumeInstallerConfirmIntent() ?: return@LaunchedEffect
-                                runCatching {
-                                    this@MainActivity.startActivity(confirmIntent)
-                                }.onFailure { err ->
-                                    otaUpdateManager.onInstallerLaunchFailed(
-                                        err.localizedMessage ?: "Unable to open Android package installer."
-                                    )
-                                }
-                            }
-                        }
-
-                        if (otaState.isPromptVisible && !hasBlockingSurfaceForUpdate) {
-                            com.aura.phone.ui.updates.UpdatePromptDialog(
-                                state = otaState,
-                                onDownload = { release -> otaUpdateManager.downloadUpdate(release) },
-                                onLater = { release -> otaUpdateManager.deferUpdate(release) },
-                                onCancelDownload = { otaUpdateManager.cancelDownload() },
-                                onInstall = { release, apkFile ->
-                                    val safeNow = telecomController.sessionState.value.calls.none { !it.state.isTerminated } &&
-                                        !callPresentationCoordinator.state.value.isFullScreenVisible &&
-                                        keyguardManager?.isKeyguardLocked != true &&
-                                        contactEditorDraft == null &&
-                                        !showPosterStudio
-                                    if (safeNow) {
-                                        otaUpdateManager.installWithPackageInstaller(release, apkFile)
-                                    } else {
-                                        otaUpdateManager.dismissPromptTemporarily()
-                                    }
-                                },
-                                onRequestInstallPermission = {
-                                    runCatching { startActivity(otaUpdateManager.createManageInstallPermissionIntent()) }
-                                },
-                                onDismiss = { otaUpdateManager.dismissPromptTemporarily() }
-                            )
                         }
 
                         val incomingBannerCall = if (presentationState.isInAppBannerVisible) {

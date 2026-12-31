@@ -471,7 +471,7 @@ class CallNotificationManager(private val context: Context) {
             .setCategory(NotificationCompat.CATEGORY_MISSED_CALL)
 
         if (isDialableMissedNumber(trimmedNumber)) {
-            val callbackIntent = Intent(context, MissedCallReceiver::class.java).apply {
+            val callbackIntent = Intent(context, MissedCallActionReceiver::class.java).apply {
                 action = MissedCallReceiver.ACTION_CALLBACK_MISSED
                 putExtra(MissedCallReceiver.EXTRA_NUMBER, trimmedNumber)
                 putExtra(MissedCallReceiver.EXTRA_NOTIFICATION_ID, notificationId)

@@ -22,11 +22,11 @@ Line formats local numbers for India and recognizes **98765 43210** and **+91 98
 
 ## Themes
 
-Choose **Settings → Theme** to change the dialer, splash screen, and launcher colors. GTA VI is the default. The other six themes pair true-black backgrounds with gradient accents.
+Choose **Settings → Theme** to change the dialer, splash screen, and launcher colors. Twilight is the default. The other six themes pair true-black backgrounds with gradient accents.
 
 [Try all 49 combinations on the website](https://get-line.pages.dev/#themes)
 
-![GTA VI, OLED – Gradient, Arctic Glow, Cherry Mist, Sunset Core, Violet Haze, Midnight Shift](docs/assets/screenshots/themes.png)
+![Twilight, OLED – Gradient, Arctic Glow, Cherry Mist, Sunset Core, Violet Haze, Midnight Shift](docs/assets/screenshots/themes.png)
 
 ## App icon shapes
 
@@ -40,7 +40,7 @@ Go to **Settings → App icon shape**, preview a shape, and tap **Apply**. Your 
 - Personalized photo and gradient contact posters with automatic text contrast adaptation
 - Fast call log grouping, Unicode-aware T9 search, favorites cards, and speed dial
 - On-device call screening combining system blocklists and trusted contact rules
-- GTA VI, OLED – Gradient, and five more OLED themes with matching launcher icons and splash screens
+- Twilight, OLED – Gradient, and five more OLED themes with matching launcher icons and splash screens
 
 Kotlin · Jetpack Compose · Android Telecom · Material 3
 

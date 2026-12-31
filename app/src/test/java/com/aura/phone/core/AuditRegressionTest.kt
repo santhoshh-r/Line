@@ -26,7 +26,6 @@ import com.aura.phone.core.settings.LocalSettingsRepository
 import com.aura.phone.core.telecom.AndroidTelecomController
 import com.aura.phone.core.telecom.CallRegistry
 import com.aura.phone.core.telecom.PhoneNumberSanitizer
-import com.aura.phone.core.updates.OtaVersionUtils
 import com.aura.phone.ui.recents.filterPreloadedCallGroups
 import io.mockk.coEvery
 import io.mockk.every
@@ -84,16 +83,6 @@ class AuditRegressionTest {
         assertEquals("***", PhoneNumberSanitizer.redactForLog("911"))
         assertEquals("<empty>", PhoneNumberSanitizer.redactForLog("   "))
         assertEquals("<empty>", PhoneNumberSanitizer.redactForLog(null))
-    }
-
-    @Test
-    fun otaAuthHeaderOnlySentOverHttpsToGitHubHosts() {
-        assertTrue(OtaVersionUtils.canAttachAuthHeader("https://api.github.com/repos/santjsx/AURA-Phone/releases/latest"))
-        assertTrue(OtaVersionUtils.canAttachAuthHeader("https://github.com/santjsx/AURA-Phone/releases/download/v2.1/app.apk"))
-        assertTrue(OtaVersionUtils.canAttachAuthHeader("https://objects.githubusercontent.com/some/asset.apk"))
-        assertFalse(OtaVersionUtils.canAttachAuthHeader("http://api.github.com/repos/santjsx/AURA-Phone/releases/latest"))
-        assertFalse(OtaVersionUtils.canAttachAuthHeader("https://evil.example.com/feed.json"))
-        assertFalse(OtaVersionUtils.canAttachAuthHeader("not a url"))
     }
 
     @Test

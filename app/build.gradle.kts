@@ -1,6 +1,3 @@
-import java.security.KeyStore
-import java.security.MessageDigest
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -38,7 +35,7 @@ android {
     }
 
     base {
-        archivesName.set("line-${defaultConfig.versionName}")
+        archivesName.set("aura-phone-${defaultConfig.versionName}")
     }
 
     signingConfigs {
@@ -115,8 +112,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.text.google.fonts)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
-    // Only VisualVerificationCaptureTest needs the extended icon set. Keep its
-    // dex out of the app Android must load for a cold incoming call.
+    // Only test APKs need the extended icon set. Keep its dex out of the app.
     androidTestImplementation(libs.androidx.compose.material.icons.extended)
 
     implementation(libs.androidx.navigation.compose)
@@ -143,85 +139,9 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
-tasks.register("generateReleaseUpdateManifest") {
-    group = "publishing"
-    description = "Writes reproducible update-manifest.json beside the signed release APK."
-    val appId = android.defaultConfig.applicationId ?: "com.aura.phone"
-    val verCode = android.defaultConfig.versionCode ?: 1
-    val verName = android.defaultConfig.versionName ?: "1.0.0"
-    val minSdkVer = android.defaultConfig.minSdk ?: 29
-    val apkDir = layout.buildDirectory.dir("outputs/apk/release")
-    inputs.property("appId", appId)
-    inputs.property("verCode", verCode)
-    inputs.property("verName", verName)
-    inputs.property("minSdkVer", minSdkVer)
-    outputs.file(layout.buildDirectory.file("outputs/apk/release/update-manifest.json"))
-    doLast {
-        val dir = apkDir.get().asFile
-        val builtApk = dir.listFiles()?.firstOrNull {
-            it.isFile && it.name.endsWith("-release.apk", ignoreCase = true) && !it.name.contains("unsigned", ignoreCase = true)
-        } ?: dir.listFiles()?.firstOrNull {
-            it.isFile && it.name.endsWith(".apk") && !it.name.contains("unsigned", ignoreCase = true) && !it.name.startsWith("Line-v")
-        }
-        val publicApkName = "Line-v$verName.apk"
-        val apkFile = if (builtApk != null && builtApk.exists()) {
-            val named = File(dir, publicApkName)
-            if (builtApk.absolutePath != named.absolutePath) {
-                builtApk.copyTo(named, overwrite = true)
-            }
-            named
-        } else {
-            null
-        }
-        if (apkFile == null || !apkFile.exists()) {
-            throw GradleException(
-                "No signed release APK found in ${dir.absolutePath}. Configure AURA_RELEASE_* env vars and run assembleRelease."
-            )
-        }
-        val expectedCertSha = project.findProperty("auraReleaseCertSha256")?.toString()?.trim()?.lowercase()
-        if (!expectedCertSha.isNullOrBlank() && hasCompleteReleaseSigning && resolvedReleaseStoreFile != null) {
-            val ks = KeyStore.getInstance(resolvedReleaseStoreFile, releaseStorePassword!!.toCharArray())
-            val cert = ks.getCertificate(releaseKeyAlias)
-                ?: throw GradleException("Release alias '$releaseKeyAlias' not found in ${resolvedReleaseStoreFile.name}.")
-            val certSha = MessageDigest.getInstance("SHA-256").digest(cert.encoded).joinToString("") { "%02x".format(it) }
-            if (certSha != expectedCertSha) {
-                throw GradleException(
-                    "Release signing certificate SHA-256 ($certSha) does not match expected auraReleaseCertSha256 ($expectedCertSha)."
-                )
-            }
-        }
-        val digest = MessageDigest.getInstance("SHA-256")
-        apkFile.inputStream().use { input ->
-            val buf = ByteArray(32 * 1024)
-            while (true) {
-                val n = input.read(buf)
-                if (n <= 0) break
-                digest.update(buf, 0, n)
-            }
-        }
-        val shaHex = digest.digest().joinToString("") { "%02x".format(it) }
-        val manifestFile = File(dir, "update-manifest.json")
-        manifestFile.writeText(
-            """
-            {
-              "schemaVersion": 1,
-              "packageName": "$appId",
-              "versionCode": $verCode,
-              "versionName": "$verName",
-              "minSdk": $minSdkVer,
-              "abi": "universal",
-              "assetName": "${apkFile.name}",
-              "sizeBytes": ${apkFile.length()},
-              "sha256": "$shaHex"
-            }
-            """.trimIndent() + "\n"
-        )
-    }
-}
-
 gradle.taskGraph.whenReady {
     val releaseTasks = allTasks.filter {
-        it.name in setOf("packageRelease", "assembleRelease", "bundleRelease", "generateReleaseUpdateManifest")
+        it.name in setOf("packageRelease", "assembleRelease", "bundleRelease")
     }
     if (releaseTasks.isNotEmpty()) {
         if (!hasCompleteReleaseSigning) {
@@ -236,11 +156,5 @@ gradle.taskGraph.whenReady {
                 "AURA_RELEASE_KEYSTORE file does not exist: ${resolvedReleaseStoreFile?.absolutePath}"
             )
         }
-    }
-}
-
-tasks.configureEach {
-    if (name == "assembleRelease") {
-        finalizedBy("generateReleaseUpdateManifest")
     }
 }

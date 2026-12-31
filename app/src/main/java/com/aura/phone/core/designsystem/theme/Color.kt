@@ -4,7 +4,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 enum class ThemeMode(val label: String) {
-    VICE_CITY("GTA VI"),
+    VICE_CITY("Twilight"),
     OLED_GRADIENT("OLED – Gradient"),
     ARCTIC_GLOW("Arctic Glow"),
     CHERRY_MIST("Cherry Mist"),

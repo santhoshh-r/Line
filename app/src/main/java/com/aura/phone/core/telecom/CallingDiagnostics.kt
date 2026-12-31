@@ -93,7 +93,7 @@ class CallingDiagnostics(
         if (!enabled) return "Diagnostics disabled in release builds."
         val snapshot = synchronized(lock) { buffer.toList() }
         return buildString {
-            appendLine("=== LINE TELECOM DIAGNOSTICS ===")
+            appendLine("=== AURA PHONE TELECOM DIAGNOSTICS ===")
             appendLine("SessionTag: $sessionTag")
             appendLine("Clock: Device-local monotonic elapsedRealtime (not comparable across devices)")
             if (headerSummary.isNotBlank()) {
