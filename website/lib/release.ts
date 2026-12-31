@@ -25,7 +25,7 @@ export const LINE_RELEASE: ReleaseAssetInfo = {
   apkSizeLabel: "5.43 MB",
   apkSizeBytes: 5429335,
   apkSha256: "c1ee452aae8cd9ac08b7da4688ad9e33b37dbcfeeefcf192260baa33ca514a5e",
-  siteUrl: "https://aura-phone-a9e.pages.dev",
+  siteUrl: "https://get-auraphone.pages.dev",
   repoUrl: "https://github.com/santjsx/Line",
   releasesLatestUrl: "https://github.com/santjsx/Line/releases/tag/v1.0.19",
   apkDownloadUrl:

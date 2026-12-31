@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://aura-phone-a9e.pages.dev/sitemap.xml
+Sitemap: https://get-auraphone.pages.dev/sitemap.xml
