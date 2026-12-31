@@ -2,7 +2,7 @@ const reasons = [
   {
     index: "01",
     title: "Nothing extra in the way",
-    body: "Most default dialers bury calling under promotional banners, spam-blocker upsells, and tabs you never open. Line stays focused on one job: placing and receiving calls cleanly.",
+    body: "Most default dialers bury calling under promotional banners, spam-blocker upsells, and tabs you never open. Aura Phone stays focused on one job: placing and receiving calls cleanly.",
   },
   {
     index: "02",
@@ -59,13 +59,13 @@ export function WhyLineSection() {
       <div className="wrap">
         <div className="split">
           <div className="sticky-col">
-            <span className="eyebrow">Why Line</span>
+            <span className="eyebrow">Why Aura Phone</span>
             <h2 id="why-title">
               A phone app should respect your attention.
             </h2>
             <p className="section-lead">
               You open your dialer every single day. It shouldn’t feel like an
-              ad surface or a tracking utility. Line is a quiet alternative for
+              ad surface or a tracking utility. Aura Phone is a quiet alternative for
               Android that does the basics properly.
             </p>
           </div>
@@ -87,12 +87,12 @@ export function WhyLineSection() {
           <div className="compare-head">
             <span>At a glance</span>
           </div>
-          <table className="compare-table" aria-label="Comparison between typical dialers and Line">
+          <table className="compare-table" aria-label="Comparison between typical dialers and Aura Phone">
             <thead>
               <tr>
                 <th scope="col">Detail</th>
                 <th scope="col">Typical dialer</th>
-                <th scope="col">Line</th>
+                <th scope="col">Aura Phone</th>
               </tr>
             </thead>
             <tbody>

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 
 const screens = [
-  ["dialpad", "Keypad", "Line Android dialer keypad with T9 search"],
+  ["dialpad", "Keypad", "Aura Phone Android dialer keypad with T9 search"],
   ["recent", "Recents", "Recent calls grouped by contact and day"],
   [
     "poster-incoming",
@@ -29,7 +29,7 @@ export function ScreenPreview() {
   const [src, label, alt] = screens[index];
 
   return (
-    <figure className="preview" aria-label="Line screen previews">
+    <figure className="preview" aria-label="Aura Phone screen previews">
       <div className="handset">
         <button
           className="handset-btn"

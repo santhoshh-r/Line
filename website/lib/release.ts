@@ -25,7 +25,7 @@ export const LINE_RELEASE: ReleaseAssetInfo = {
   apkSizeLabel: "5.43 MB",
   apkSizeBytes: 5429335,
   apkSha256: "c1ee452aae8cd9ac08b7da4688ad9e33b37dbcfeeefcf192260baa33ca514a5e",
-  siteUrl: "https://get-line.pages.dev",
+  siteUrl: "https://aura-phone-a9e.pages.dev",
   repoUrl: "https://github.com/santjsx/Line",
   releasesLatestUrl: "https://github.com/santjsx/Line/releases/tag/v1.0.19",
   apkDownloadUrl:
@@ -53,7 +53,7 @@ export const PRODUCT_SCREENS: ProductScreen[] = [
     caption:
       "Consecutive calls cluster neatly by day and caller, marked by restrained mint, lavender, and coral call-type signatures.",
     src: "/assets/screenshots/recent.webp",
-    alt: "Line Recents screen showing grouped call logs and floating monochrome navigation",
+    alt: "Aura Phone Recents screen showing grouped call logs and floating monochrome navigation",
     width: 540,
     height: 1200,
   },
@@ -64,7 +64,7 @@ export const PRODUCT_SCREENS: ProductScreen[] = [
     caption:
       "Match names or numbers as you tap without layout shifts, then pick your preferred SIM right above the call button.",
     src: "/assets/screenshots/dialpad.webp",
-    alt: "Line dialpad keypad with instant Unicode T9 contact suggestions above a 12-key grid",
+    alt: "Aura Phone dialpad keypad with instant Unicode T9 contact suggestions above a 12-key grid",
     width: 540,
     height: 1200,
   },
@@ -75,7 +75,7 @@ export const PRODUCT_SCREENS: ProductScreen[] = [
     caption:
       "Press and hold the handle to reveal Decline and Answer targets so pocket bumps never pick up or dismiss by accident.",
     src: "/assets/screenshots/incoming.webp",
-    alt: "Line full-screen incoming call interface with press-and-hold answer handle",
+    alt: "Aura Phone full-screen incoming call interface with press-and-hold answer handle",
     width: 540,
     height: 1200,
   },
@@ -86,7 +86,7 @@ export const PRODUCT_SCREENS: ProductScreen[] = [
     caption:
       "Adaptive surfaces keep speaker, mute, keypad, hold, and the anchored end-call control legible over any contact backdrop.",
     src: "/assets/screenshots/calling.webp",
-    alt: "Line active call interface showing adaptive action dock and anchored hang-up control",
+    alt: "Aura Phone active call interface showing adaptive action dock and anchored hang-up control",
     width: 540,
     height: 1200,
   },

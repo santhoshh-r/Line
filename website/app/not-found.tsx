@@ -6,9 +6,9 @@ export default function NotFoundPage() {
       <div className="wrap">
         <span className="eyebrow">404</span>
         <h1>Page not found</h1>
-        <p>This link doesn’t lead to a page on Line’s website.</p>
+        <p>This link doesn’t lead to a page on Aura Phone’s website.</p>
         <Link className="action" href="/">
-          Back to Line
+          Back to Aura Phone
         </Link>
       </div>
     </main>

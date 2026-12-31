@@ -21,14 +21,13 @@ export function PrivacySection() {
           </div>
           <div className="prose">
             <p>
-              Line reads your contacts and call history only after you grant
-              permission. Screening runs locally on your device using your
+              Aura Phone reads your contacts and call history only after you
+              grant permission. Screening runs locally on your device using your
               trusted contacts, blocked numbers, and rules.
             </p>
             <p>
-              When you check for updates, Line requests the latest release from
-              GitHub over HTTPS. That request never includes contacts or call
-              logs.
+              Updates are delivered exclusively through Google Play. Aura Phone
+              has no in-app updater and no <code>INTERNET</code> permission.
             </p>
             <Link className="quiet-link" href="/privacy">
               Privacy and permissions

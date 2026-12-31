@@ -42,10 +42,10 @@ export function SiteHeader() {
           className="wordmark"
           href={home || "#top"}
           onClick={() => setOpen(false)}
-          aria-label="Line home"
+          aria-label="Aura Phone home"
         >
           <LineBrandMark className="mark" />
-          Line
+          Aura Phone
         </a>
 
         <button
@@ -63,7 +63,7 @@ export function SiteHeader() {
           data-open={open}
           onClick={() => setOpen(false)}
         >
-          <a href={home + "#why"}>Why Line</a>
+          <a href={home + "#why"}>Why Aura Phone</a>
           <a href={home + "#essentials"}>Features</a>
           <a href={home + "#themes"}>Themes</a>
           <a href={home + "#privacy"}>Privacy</a>

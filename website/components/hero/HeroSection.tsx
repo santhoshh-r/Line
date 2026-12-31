@@ -19,7 +19,7 @@ export function HeroSection() {
           <div className="hero-actions">
             <DownloadLink />
             <a className="quiet-link" href="#why">
-              Why Line?
+              Why Aura Phone?
             </a>
           </div>
           <div className="hero-meta" aria-label="Release details">

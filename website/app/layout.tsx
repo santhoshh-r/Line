@@ -23,28 +23,28 @@ const bodoniModa = localFont({
 
 export const viewport: Viewport = { colorScheme: "light dark" };
 
-const title = "Line — A quieter Android dialer";
+const title = "Aura Phone — A quieter Android dialer";
 const description =
-  "A clean, privacy-first Android dialer with custom themes, contact posters, dual-SIM routing, and instant T9 search. Download Line for Android 10 and up.";
+  "A clean, privacy-first Android dialer with custom themes, contact posters, dual-SIM routing, and instant T9 search. Aura Phone for Android 10 and up.";
 const images = [
   {
     url: "/assets/social.png",
     width: 1200,
     height: 630,
-    alt: "Line — A quieter Android dialer",
+    alt: "Aura Phone — A quieter Android dialer",
   },
 ];
 
 export const metadata: Metadata = {
   metadataBase: new URL(LINE_RELEASE.siteUrl),
-  title: { default: title, template: "%s — Line" },
+  title: { default: title, template: "%s — Aura Phone" },
   description,
   alternates: { canonical: "/" },
   icons: { icon: "/assets/favicon.svg", apple: "/assets/apple-touch-icon.png" },
   openGraph: {
     type: "website",
     url: "/",
-    siteName: "Line",
+    siteName: "Aura Phone",
     title,
     description,
     images,
@@ -81,7 +81,7 @@ export default function RootLayout({
           <div className="wrap foot-inner">
             <div className="foot-brand">
               <Link href="/" className="wordmark">
-                Line
+                Aura Phone
               </Link>
               <span className="foot-version">v{LINE_RELEASE.version}</span>
             </div>

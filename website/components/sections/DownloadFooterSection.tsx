@@ -35,7 +35,7 @@ export function DownloadFooterSection() {
       <div className="wrap split">
         <div>
           <span className="eyebrow">Download</span>
-          <h2 id="download-title">Install Line.</h2>
+          <h2 id="download-title">Install Aura Phone.</h2>
           <p className="section-lead">
             Version {release.version} for {release.minAndroid} and up.{" "}
             {release.abi}, {release.apkSizeLabel} from GitHub Releases.
@@ -65,10 +65,10 @@ export function DownloadFooterSection() {
             </p>
           </details>
           <details>
-            <summary>3. Set Line as your phone app</summary>
+            <summary>3. Set Aura Phone as your phone app</summary>
             <p>
-              Open Line, set it as your default Phone app, and grant Phone,
-              Contacts, and Call Log permissions when prompted.
+              Open Aura Phone, set it as your default Phone app, and grant
+              Phone, Contacts, and Call Log permissions when prompted.
             </p>
           </details>
           <details>

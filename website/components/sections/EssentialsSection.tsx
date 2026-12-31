@@ -1,7 +1,7 @@
 const features = [
   [
     "Search by name or number",
-    "Tap the key for each letter once. Line narrows the list as you type so you can dial without leaving the keypad.",
+    "Tap the key for each letter once. Aura Phone narrows the list as you type so you can dial without leaving the keypad.",
   ],
   [
     "Choose a SIM for each contact",
@@ -36,7 +36,7 @@ export function EssentialsSection() {
               height="1200"
               poster="/assets/screenshots/calling.webp"
               src="/assets/media/calling-flow.mp4"
-              aria-label="Screen recording of a call from the Line keypad"
+              aria-label="Screen recording of a call from the Aura Phone keypad"
             />
           </div>
         </div>
