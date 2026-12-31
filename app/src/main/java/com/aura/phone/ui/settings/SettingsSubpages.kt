@@ -945,7 +945,7 @@ internal fun SettingsSubpageHost(
                                     .fillMaxWidth()
                                     .heightIn(min = 50.dp)
                                     .clickable(role = Role.Button) {
-                                        val privacyIntent = Intent(Intent.ACTION_VIEW, "https://get-line.pages.dev/privacy".toUri())
+                                        val privacyIntent = Intent(Intent.ACTION_VIEW, "https://get-auraphone.pages.dev/privacy".toUri())
                                         runCatching { context.startActivity(privacyIntent) }
                                     }
                                     .padding(horizontal = 16.dp, vertical = 12.dp),

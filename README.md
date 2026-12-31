@@ -3,7 +3,7 @@
   <h1>Line</h1>
   <p>A native Android dialer with custom contact posters and a distinctive Vice City-inspired interface.</p>
   <p>
-    <a href="https://get-line.pages.dev">Website</a> ·
+    <a href="https://get-auraphone.pages.dev">Website</a> ·
     <a href="https://github.com/santjsx/Line/releases/download/v1.0.19/Line-v1.0.19.apk">Download APK (v1.0.19)</a> ·
     <a href="https://github.com/santjsx/Line/releases/tag/v1.0.19">Release notes</a>
   </p>
@@ -24,7 +24,7 @@ Line formats local numbers for India and recognizes **98765 43210** and **+91 98
 
 Choose **Settings → Theme** to change the dialer, splash screen, and launcher colors. Twilight is the default. The other six themes pair true-black backgrounds with gradient accents.
 
-[Try all 49 combinations on the website](https://get-line.pages.dev/#themes)
+[Try all 49 combinations on the website](https://get-auraphone.pages.dev/#themes)
 
 ![Twilight, OLED – Gradient, Arctic Glow, Cherry Mist, Sunset Core, Violet Haze, Midnight Shift](docs/assets/screenshots/themes.png)
 
