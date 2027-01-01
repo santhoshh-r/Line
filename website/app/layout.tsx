@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { LINE_RELEASE } from "@/lib/release";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { LineBrandMark } from "@/components/icons/LineSignatureIcons";
 import "./globals.css";
 
 const manrope = localFont({
@@ -10,14 +11,6 @@ const manrope = localFont({
   weight: "400 700",
   style: "normal",
   variable: "--font-manrope",
-  display: "swap",
-});
-
-const bodoniModa = localFont({
-  src: "./fonts/bodoni-moda-latin.woff2",
-  weight: "400 600",
-  style: "normal",
-  variable: "--font-serif",
   display: "swap",
 });
 
@@ -58,11 +51,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${manrope.variable} ${bodoniModa.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={manrope.variable} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -78,19 +67,36 @@ export default function RootLayout({
         <SiteHeader />
         {children}
         <footer className="site-footer">
-          <div className="wrap foot-inner">
-            <div className="foot-brand">
+          <div className="wrap foot-grid">
+            <div className="foot-brand-col">
               <Link href="/" className="wordmark">
-                Aura Phone
+                <LineBrandMark className="mark" />
+                <span>Aura Phone</span>
               </Link>
-              <span className="foot-version">v{LINE_RELEASE.version}</span>
+              <p className="foot-tagline">
+                Quiet, private calling for Android. v{LINE_RELEASE.version}.
+              </p>
             </div>
-            <nav aria-label="Footer">
-              <Link href="/privacy">Privacy policy</Link>
-              <a href={LINE_RELEASE.releasesLatestUrl}>Release notes</a>
-              <a href={LINE_RELEASE.noticesUrl}>Notices</a>
-              <a href={LINE_RELEASE.repoUrl}>GitHub</a>
-            </nav>
+
+            <div className="foot-cols">
+              <nav aria-label="Navigation">
+                <h3>Navigation</h3>
+                <Link href="/#features">Features</Link>
+                <Link href="/#themes">Themes</Link>
+                <Link href="/#faq">FAQ</Link>
+                <Link href="/privacy">Privacy</Link>
+              </nav>
+              <nav aria-label="Project">
+                <h3>Project</h3>
+                <a href={LINE_RELEASE.releasesLatestUrl}>Release notes</a>
+                <a href={LINE_RELEASE.noticesUrl}>Third-party notices</a>
+                <a href={LINE_RELEASE.repoUrl}>GitHub</a>
+              </nav>
+            </div>
+          </div>
+
+          <div className="foot-watermark" aria-hidden="true">
+            <span>AURA PHONE</span>
           </div>
         </footer>
       </body>

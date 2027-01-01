@@ -20,7 +20,6 @@ export default function PrivacyPage() {
     <main id="main-content">
       <div className="page-header">
         <div className="wrap">
-          <span className="eyebrow">Privacy</span>
           <h1>Privacy and permissions</h1>
           <p>
             How Aura Phone handles your contacts, call history, and local
@@ -30,7 +29,7 @@ export default function PrivacyPage() {
       </div>
 
       <article className="wrap policy">
-        <section className="split">
+        <section className="policy-row">
           <h2>On your phone</h2>
           <div className="prose">
             <p>
@@ -55,7 +54,7 @@ export default function PrivacyPage() {
           </div>
         </section>
 
-        <section className="split">
+        <section className="policy-row">
           <h2>Updates and network access</h2>
           <div className="prose">
             <p>
@@ -66,7 +65,7 @@ export default function PrivacyPage() {
           </div>
         </section>
 
-        <section className="split">
+        <section className="policy-row">
           <h2>Data retention and deletion</h2>
           <div className="prose">
             <p>
@@ -82,13 +81,12 @@ export default function PrivacyPage() {
               <a className="quiet-link" href="mailto:heysanthoshreddy@gmail.com">
                 heysanthoshreddy@gmail.com
               </a>
-              .
             </p>
             <p>Last updated: December 31, 2026.</p>
           </div>
         </section>
 
-        <section className="split">
+        <section className="policy-row">
           <h2>Licenses</h2>
           <div className="prose">
             <p>
@@ -101,9 +99,11 @@ export default function PrivacyPage() {
           </div>
         </section>
 
-        <Link className="quiet-link" href="/#privacy">
-          Return home
-        </Link>
+        <div className="policy-back">
+          <Link className="action-subtle" href="/">
+            Return home
+          </Link>
+        </div>
       </article>
     </main>
   );
