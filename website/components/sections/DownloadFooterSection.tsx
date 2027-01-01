@@ -87,11 +87,13 @@ export function DownloadFooterSection() {
             >
               {status === "copied" ? (
                 <>
-                  <CheckIcon /> Copied
+                  <CheckIcon />
+                  <span>Copied</span>
                 </>
               ) : (
                 <>
-                  <CopyIcon /> Copy checksum
+                  <CopyIcon />
+                  <span>Copy checksum</span>
                 </>
               )}
             </button>

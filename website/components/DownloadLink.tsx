@@ -3,6 +3,6 @@ import { LINE_RELEASE } from "@/lib/release";
 
 export function DownloadLink() {
   return <a className="action" href={LINE_RELEASE.apkDownloadUrl}>
-    <DownloadIcon /> Download for Android
+    <DownloadIcon /><span>Download for Android</span>
   </a>;
 }

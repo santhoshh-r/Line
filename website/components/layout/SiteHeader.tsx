@@ -45,7 +45,7 @@ export function SiteHeader() {
           aria-label="Aura Phone home"
         >
           <LineBrandMark className="mark" />
-          Aura Phone
+          <span>Aura Phone</span>
         </a>
 
         <button
@@ -69,14 +69,19 @@ export function SiteHeader() {
           <a href={home + "#privacy"}>Privacy</a>
           <a href={home + "#download"}>Install</a>
           <a href={LINE_RELEASE.repoUrl}>
-            GitHub
-            <svg width="13" height="13" viewBox="0 0 20 20" aria-hidden="true">
-              <path
-                d="M4 16L16 4M5 4H16V15"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-              />
+            <span>GitHub</span>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6.5 17.5L17.5 6.5M8.5 6.5H17.5V15.5" />
             </svg>
           </a>
         </nav>
@@ -92,21 +97,24 @@ export function SiteHeader() {
           <span className="night-only sr-only">Switch to light mode</span>
           <svg
             viewBox="0 0 24 24"
-            width="17"
-            height="17"
+            width="18"
+            height="18"
             stroke="currentColor"
-            strokeWidth="1.7"
+            strokeWidth="1.8"
             strokeLinecap="round"
+            strokeLinejoin="round"
             fill="none"
             aria-hidden="true"
           >
+            {/* Shift crescent up-right so visual ink centroid sits at (12, 12) */}
             <path
               className="day-only"
               d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"
+              transform="translate(1 -0.9)"
             />
             <g className="night-only">
               <circle cx="12" cy="12" r="4" />
-              <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+              <path d="M12 2.9v2.2m0 13.8v2.2M2.9 12h2.2m13.8 0h2.2M5.56 5.56l1.56 1.56m9.76 9.76 1.56 1.56M5.56 18.44l1.56-1.56m9.76-9.76 1.56-1.56" />
             </g>
           </svg>
         </button>
