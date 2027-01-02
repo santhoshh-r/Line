@@ -78,11 +78,11 @@ export default function PrivacyPage() {
             </p>
             <p>
               Questions or privacy requests:{" "}
-              <a className="quiet-link" href="mailto:heysanthoshreddy@gmail.com">
-                heysanthoshreddy@gmail.com
+              <a className="quiet-link" href="mailto:unocypher3@gmail.com">
+                unocypher3@gmail.com
               </a>
             </p>
-            <p>Last updated: December 31, 2026.</p>
+            <p>Last updated: January 2, 2027.</p>
           </div>
         </section>
 
