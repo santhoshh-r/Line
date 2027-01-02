@@ -1,13 +1,5 @@
 package com.aura.phone.core.telecom
 
-import android.app.AppOpsManager
-import android.app.usage.UsageEvents
-import android.app.usage.UsageStatsManager
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Process
-
 /**
  * Best-effort classification of the active foreground UI context at the moment an
  * incoming call is evaluated.
@@ -68,7 +60,7 @@ internal fun classifyUsageEvents(
     selfPackageName: String,
     homeLauncherPackages: Set<String>,
     nowMillis: Long,
-    maxStaleAgeMs: Long = AndroidForegroundContextDetector.DEFAULT_USAGE_STALE_MS
+    maxStaleAgeMs: Long = DEFAULT_USAGE_STALE_MS
 ): ForegroundAppContext {
     var latestResumedPackage: String? = null
     var latestResumedAt = -1L
@@ -201,98 +193,8 @@ fun classifyIncomingPresentation(
     }
 }
 
-/**
- * On-demand [ForegroundContextDetector] backed by Android's optional Usage Access
- * (`AppOpsManager.OPSTR_GET_USAGE_STATS`). Never requires adding broad manifest
- * permissions and returns [ForegroundAppContext.UNKNOWN] cleanly when unavailable.
- */
-class AndroidForegroundContextDetector(
-    private val context: Context,
-    private val nowMillis: () -> Long = { System.currentTimeMillis() }
-) : ForegroundContextDetector {
-
-    override fun detectForegroundContext(): ForegroundAppContext {
-        if (!hasUsageStatsPermission()) {
-            return ForegroundAppContext.UNKNOWN
-        }
-        val usageStatsManager = context.getSystemService(UsageStatsManager::class.java)
-            ?: return ForegroundAppContext.UNKNOWN
-        val now = nowMillis()
-        val windowStart = (now - USAGE_LOOKBACK_WINDOW_MS).coerceAtLeast(0L)
-        val events = runCatching { usageStatsManager.queryEvents(windowStart, now) }.getOrNull()
-            ?: return ForegroundAppContext.UNKNOWN
-
-        val samples = mutableListOf<UsageActivitySample>()
-        val event = UsageEvents.Event()
-        while (events.hasNextEvent()) {
-            events.getNextEvent(event)
-            val pkg = event.packageName ?: continue
-            if (event.eventType == USAGE_EVENT_ACTIVITY_RESUMED ||
-                event.eventType == USAGE_EVENT_ACTIVITY_PAUSED ||
-                event.eventType == USAGE_EVENT_ACTIVITY_STOPPED
-            ) {
-                samples.add(
-                    UsageActivitySample(
-                        packageName = pkg,
-                        eventType = event.eventType,
-                        timeStampMillis = event.timeStamp
-                    )
-                )
-            }
-        }
-
-        return classifyUsageEvents(
-            samples = samples.asSequence(),
-            selfPackageName = context.packageName,
-            homeLauncherPackages = queryHomeLauncherPackages(),
-            nowMillis = now
-        )
-    }
-
-    @Suppress("DEPRECATION")
-    private fun hasUsageStatsPermission(): Boolean {
-        val appOps = context.getSystemService(AppOpsManager::class.java) ?: return false
-        val mode = runCatching {
-            appOps.unsafeCheckOpNoThrow(
-                AppOpsManager.OPSTR_GET_USAGE_STATS,
-                Process.myUid(),
-                context.packageName
-            )
-        }.getOrDefault(AppOpsManager.MODE_IGNORED)
-        return mode == AppOpsManager.MODE_ALLOWED
-    }
-
-    private fun queryHomeLauncherPackages(): Set<String> {
-        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        val pm = context.packageManager
-        val packages = linkedSetOf<String>()
-        runCatching {
-            pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
-        }.getOrNull()?.takeIf { it.isNotBlank() && it != ANDROID_RESOLVER_PACKAGE }?.let(packages::add)
-
-        runCatching {
-            pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
-        }.getOrNull().orEmpty().forEach { info ->
-            val pkg = info.activityInfo?.packageName
-            if (!pkg.isNullOrBlank() && pkg != ANDROID_RESOLVER_PACKAGE) {
-                packages.add(pkg)
-            }
-        }
-        return packages
-    }
-
-    companion object {
-        private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
-        private const val ANDROID_RESOLVER_PACKAGE = "android"
-        internal const val USAGE_LOOKBACK_WINDOW_MS = 10 * 60_000L
-        internal const val DEFAULT_USAGE_STALE_MS = 5 * 60_000L
-        internal const val USAGE_EVENT_ACTIVITY_RESUMED = 1
-        internal const val USAGE_EVENT_ACTIVITY_PAUSED = 2
-        internal const val USAGE_EVENT_ACTIVITY_STOPPED = 23
-    }
-}
-
 private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
-private const val USAGE_EVENT_ACTIVITY_RESUMED = AndroidForegroundContextDetector.USAGE_EVENT_ACTIVITY_RESUMED
-private const val USAGE_EVENT_ACTIVITY_PAUSED = AndroidForegroundContextDetector.USAGE_EVENT_ACTIVITY_PAUSED
-private const val USAGE_EVENT_ACTIVITY_STOPPED = AndroidForegroundContextDetector.USAGE_EVENT_ACTIVITY_STOPPED
+private const val DEFAULT_USAGE_STALE_MS = 5 * 60_000L
+private const val USAGE_EVENT_ACTIVITY_RESUMED = 1
+private const val USAGE_EVENT_ACTIVITY_PAUSED = 2
+private const val USAGE_EVENT_ACTIVITY_STOPPED = 23

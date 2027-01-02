@@ -28,7 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,10 +48,11 @@ internal fun LauncherPreview(
     modifier: Modifier = Modifier,
     description: String? = null
 ) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
+    val configuration = LocalConfiguration.current
     // Use the same drawable as the launcher entry, including transparency.
-    val image = remember(context, theme, shape) {
-        requireNotNull(context.getDrawable(theme.launchIcon(shape))).toBitmap(256, 256).asImageBitmap()
+    val image = remember(resources, configuration, theme, shape) {
+        requireNotNull(resources.getDrawable(theme.launchIcon(shape), null)).toBitmap(256, 256).asImageBitmap()
     }
     Image(image, description, modifier)
 }

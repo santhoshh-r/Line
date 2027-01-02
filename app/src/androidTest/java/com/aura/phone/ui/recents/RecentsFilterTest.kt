@@ -22,6 +22,35 @@ import org.junit.Test
 class RecentsFilterTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun bothAccessButtonsRequestRoleBeforeCallLogPermissions() {
+        var roleRequests = 0
+        var permissionRequests = 0
+        val held = androidx.compose.runtime.mutableStateOf(false)
+        val repository = object : CallLogRepository {
+            override fun getCallLogs(filter: CallLogFilter) = flowOf(emptyList<CallGroup>())
+            override suspend fun deleteCall(callId: Long) = false
+            override suspend fun deleteCalls(callIds: List<Long>) = false
+        }
+        compose.setContent {
+            RecentsScreen(
+                repository, onCallClick = {}, hasCallLogPermission = false,
+                isDefaultDialer = held.value,
+                onRequestDefaultDialer = { roleRequests++ },
+                onRequestPermissions = { permissionRequests++ }
+            )
+        }
+        compose.onNodeWithText("Set default").performClick()
+        compose.onNodeWithText("Set as default").performClick()
+        compose.runOnIdle {
+            assertEquals(2, roleRequests)
+            assertEquals(0, permissionRequests)
+            held.value = true
+        }
+        compose.onNodeWithText("Grant access").performClick()
+        compose.onNodeWithText("Grant Access").performClick()
+        compose.runOnIdle { assertEquals(2, permissionRequests) }
+    }
+
     @Test fun classicTopPillAndFilterPopoverSwitchCallFilters() {
         var requested: CallLogFilter? = null
         val sampleGroups = listOf(

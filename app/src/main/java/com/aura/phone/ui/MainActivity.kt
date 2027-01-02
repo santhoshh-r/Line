@@ -3,6 +3,8 @@ package com.aura.phone.ui
 import com.aura.phone.core.screening.PhoneNumberNormalizer
 import com.aura.phone.core.designsystem.theme.accentStyle
 import android.Manifest
+import androidx.core.content.edit
+import com.aura.phone.core.permissions.allowedForDialerRole
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -240,20 +242,50 @@ class MainActivity : ComponentActivity() {
     private val roleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
-        isDefaultDialer = roleManagerHelper.isDefaultDialer()
-        if (!hasAllPermissions) {
-            permissionsLauncher.launch(requiredPermissions)
+        refreshPermissions()
+        if (isDefaultDialer) requestMissingPermissions()
+    }
+
+    private var callLogPromptBlocked = false
+    private val permissionsLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { result ->
+        refreshPermissions()
+        if (Manifest.permission.READ_CALL_LOG in result) {
+            callLogPromptBlocked = result[Manifest.permission.READ_CALL_LOG] == false &&
+                !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALL_LOG)
         }
     }
 
-    private val permissionsLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { _ ->
+    private fun requestRecentCallsAccess() {
         refreshPermissions()
+        when {
+            !isDefaultDialer -> roleManagerHelper.requestDefaultDialer(roleLauncher)
+            Manifest.permission.READ_CALL_LOG in providerPermissions -> return
+            callLogPromptBlocked -> startActivity(
+                Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+            )
+            else -> permissionsLauncher.launch(arrayOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG))
+        }
+    }
+
+    private fun dismissPermissionPrompt() {
+        getSharedPreferences("aura_onboarding_prefs", MODE_PRIVATE).edit {
+            putBoolean("seen_permission_prompt", true)
+        }
+        showPermissionPrompt = false
+    }
+
+    private fun requestMissingPermissions() {
+        refreshPermissions()
+        val missing = requiredPermissions.allowedForDialerRole(isDefaultDialer)
+            .filterNot { it in providerPermissions }
+        if (missing.isNotEmpty()) permissionsLauncher.launch(missing.toTypedArray())
     }
 
     private fun refreshPermissions() {
-        providerPermissions = requiredPermissions.filter { perm ->
+        isDefaultDialer = roleManagerHelper.isDefaultDialer()
+        providerPermissions = requiredPermissions.allowedForDialerRole(isDefaultDialer).filter { perm ->
             ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED
         }.toSet()
         hasAllPermissions = providerPermissions.size == requiredPermissions.size
@@ -537,7 +569,6 @@ class MainActivity : ComponentActivity() {
                 }
 
                 LaunchedEffect(Unit) {
-                    isDefaultDialer = roleManagerHelper.isDefaultDialer()
                     refreshPermissions()
                 }
 
@@ -853,8 +884,8 @@ class MainActivity : ComponentActivity() {
                                             isDefaultDialer = isDefaultDialer,
                                             applyStatusBarPadding = !hasTopBanner,
                                             listState = recentsListState,
-                                            onRequestPermissions = { permissionsLauncher.launch(requiredPermissions) },
-                                            onRequestDefaultDialer = { roleManagerHelper.requestDefaultDialer(roleLauncher) },
+                                            onRequestPermissions = ::requestRecentCallsAccess,
+                                            onRequestDefaultDialer = ::requestRecentCallsAccess,
                                             onOpenSettings = {
                                                 settingsInitialSubpage = null
                                                 showSettingsScreen = true
@@ -934,7 +965,7 @@ class MainActivity : ComponentActivity() {
                                             listState = contactsListState,
                                             externalSelectedContact = pendingContactDetail,
                                             onExternalContactConsumed = { pendingContactDetail = null },
-                                            onRequestPermission = { permissionsLauncher.launch(requiredPermissions) },
+                                            onRequestPermission = { requestMissingPermissions() },
                                             onOpenSettings = {
                                                 settingsInitialSubpage = null
                                                 showSettingsScreen = true
@@ -1141,7 +1172,7 @@ class MainActivity : ComponentActivity() {
                                     pendingContactDetail = contact
                                     currentDestination = MainDestination.CONTACTS
                                 },
-                                onRequestPermission = { permissionsLauncher.launch(requiredPermissions) },
+                                onRequestPermission = { requestMissingPermissions() },
                                 onNavigateBack = { showSearchScreen = false },
                                 onEditBeforeCall = editNumberBeforeCall,
                                 onBlockOrReport = { num, reason, reportSpam ->
@@ -1273,7 +1304,7 @@ class MainActivity : ComponentActivity() {
                                 showContactPhotos = appSettings.showContactPhotos,
                                 useDotMatrixAvatars = appSettings.dotMatrixAvatars,
                                 isSelectingContact = isSelectingExistingContact,
-                                onRequestPermission = { permissionsLauncher.launch(requiredPermissions) },
+                                onRequestPermission = { requestMissingPermissions() },
                                 onSelectContact = { picked ->
                                     if (isSelectingExistingContact) return@SelectExistingContactSheet
                                     val validated = ContactWriteOperations.validateNumberForSave(targetNum, defaultRegionIso)
@@ -1431,11 +1462,7 @@ class MainActivity : ComponentActivity() {
                         if (showPermissionPrompt) {
                             androidx.compose.material3.AlertDialog(
                                 onDismissRequest = {
-                                    getSharedPreferences("aura_onboarding_prefs", MODE_PRIVATE)
-                                        .edit()
-                                        .putBoolean("seen_permission_prompt", true)
-                                        .apply()
-                                    showPermissionPrompt = false
+                                    dismissPermissionPrompt()
                                 },
                                 containerColor = palette.bottomSheet,
                                 title = {
@@ -1447,7 +1474,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 text = {
                                     Text(
-                                        text = "Aura Phone uses Phone, Call Log, Contacts, and Notifications to place calls, identify callers, and display recent history. All data stays on your device. You can also set Aura Phone as your default phone app next.",
+                                        text = "Aura Phone uses Phone, Call Log, Contacts, and Notifications to place calls, identify callers, and display recent history. All data stays on your device. Call history is available only while Aura Phone is your default phone app.",
                                         fontFamily = NeutralSansFamily,
                                         fontSize = 14.sp,
                                         color = palette.secondaryText
@@ -1456,15 +1483,11 @@ class MainActivity : ComponentActivity() {
                                 confirmButton = {
                                     androidx.compose.material3.TextButton(
                                         onClick = {
-                                            getSharedPreferences("aura_onboarding_prefs", MODE_PRIVATE)
-                                                .edit()
-                                                .putBoolean("seen_permission_prompt", true)
-                                                .apply()
-                                            showPermissionPrompt = false
+                                            dismissPermissionPrompt()
                                             if (!roleManagerHelper.isDefaultDialer()) {
                                                 roleManagerHelper.requestDefaultDialer(roleLauncher)
                                             } else {
-                                                permissionsLauncher.launch(requiredPermissions)
+                                                requestMissingPermissions()
                                             }
                                         }
                                     ) {
@@ -1474,11 +1497,7 @@ class MainActivity : ComponentActivity() {
                                 dismissButton = {
                                     androidx.compose.material3.TextButton(
                                         onClick = {
-                                            getSharedPreferences("aura_onboarding_prefs", MODE_PRIVATE)
-                                                .edit()
-                                                .putBoolean("seen_permission_prompt", true)
-                                                .apply()
-                                            showPermissionPrompt = false
+                                            dismissPermissionPrompt()
                                         }
                                     ) {
                                         Text("Not now", fontFamily = NeutralSansFamily, color = palette.secondaryText)
@@ -1608,7 +1627,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        isDefaultDialer = roleManagerHelper.isDefaultDialer()
         refreshPermissions()
     }
 
@@ -1621,7 +1639,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
         super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
-        isDefaultDialer = roleManagerHelper.isDefaultDialer()
         refreshPermissions()
     }
 

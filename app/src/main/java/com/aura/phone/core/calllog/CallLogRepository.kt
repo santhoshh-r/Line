@@ -2,12 +2,12 @@ package com.aura.phone.core.calllog
 
 import android.content.ContentUris
 import android.content.Context
-import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.net.Uri
 import android.provider.CallLog
 import android.util.Log
-import androidx.core.content.ContextCompat
+import com.aura.phone.core.permissions.canReadCallLog
+import com.aura.phone.core.permissions.canWriteCallLog
 import com.aura.phone.core.model.CallDirection
 import com.aura.phone.core.model.CallGroup
 import com.aura.phone.core.model.CallLogFilter
@@ -189,10 +189,7 @@ class SystemCallLogRepository(
     }
 
     private fun hasReadCallLogPermission(): Boolean =
-        ContextCompat.checkSelfPermission(
-            context,
-            android.Manifest.permission.READ_CALL_LOG
-        ) == PackageManager.PERMISSION_GRANTED
+        context.canReadCallLog()
 
     private fun ensureObserverRegistered() {
         if (!hasReadCallLogPermission()) {
@@ -322,6 +319,7 @@ class SystemCallLogRepository(
                 val hasCompletedBefore = synchronized(stateLock) { key in fullSyncCompletedKeys }
                 if (allowTwoPhase && !hasCompletedBefore) {
                     val fastResult = queryCallRecords(key.filter, limit = FAST_INITIAL_BATCH_SIZE)
+                    if (!hasReadCallLogPermission()) return@launch clearCachesOnPermissionRevoked()
                     if (!fastResult.querySucceeded) return@launch
                     val fastGroups = groupCallRecords(fastResult.records, key.groupSubsequent)
                     if (fastResult.records.size < FAST_INITIAL_BATCH_SIZE) {
@@ -336,6 +334,7 @@ class SystemCallLogRepository(
                 }
 
                 val fullResult = queryCallRecords(key.filter, limit = null)
+                if (!hasReadCallLogPermission()) return@launch clearCachesOnPermissionRevoked()
                 if (!fullResult.querySucceeded) return@launch
                 val fullGroups = groupCallRecords(fullResult.records, key.groupSubsequent)
                 flow.value = fullGroups
@@ -394,7 +393,7 @@ class SystemCallLogRepository(
             val cursor = try {
                 context.contentResolver?.query(targetUri, PROJECTION, selection, null, sortOrder)
             } catch (e: IllegalArgumentException) {
-                if (targetUri != baseUri) {
+                if (targetUri != baseUri && hasReadCallLogPermission()) {
                     context.contentResolver?.query(baseUri, PROJECTION, selection, null, sortOrder)
                 } else {
                     throw e
@@ -614,7 +613,7 @@ class SystemCallLogRepository(
             out
         }.getOrNull() ?: return
 
-        if (loaded.isNotEmpty()) {
+        if (loaded.isNotEmpty() && hasReadCallLogPermission()) {
             val flow = getOrCreateFlow(key)
             if (flow.value.isEmpty()) {
                 flow.value = loaded
@@ -746,10 +745,7 @@ class SystemCallLogRepository(
     }
 
     override suspend fun deleteCall(callId: Long): Boolean = withContext(Dispatchers.IO) {
-        val hasPermission = ContextCompat.checkSelfPermission(
-            context,
-            android.Manifest.permission.WRITE_CALL_LOG
-        ) == PackageManager.PERMISSION_GRANTED
+        val hasPermission = context.canWriteCallLog()
 
         if (!hasPermission) {
             Log.w(TAG, "WRITE_CALL_LOG permission not granted")
@@ -769,10 +765,7 @@ class SystemCallLogRepository(
 
     override suspend fun deleteCalls(callIds: List<Long>): Boolean = withContext(Dispatchers.IO) {
         if (callIds.isEmpty()) return@withContext true
-        val hasPermission = ContextCompat.checkSelfPermission(
-            context,
-            android.Manifest.permission.WRITE_CALL_LOG
-        ) == PackageManager.PERMISSION_GRANTED
+        val hasPermission = context.canWriteCallLog()
 
         if (!hasPermission) return@withContext false
 
@@ -780,6 +773,7 @@ class SystemCallLogRepository(
             var totalDeleted = 0
             // Chunk deletions into groups of 500 to avoid SQLite variable limit (EC-083)
             for (chunk in callIds.chunked(500)) {
+                if (!context.canWriteCallLog()) break
                 val selection = "${CallLog.Calls._ID} IN (${chunk.joinToString(",")})"
                 val count = context.contentResolver.delete(CallLog.Calls.CONTENT_URI, selection, null)
                 totalDeleted += count
@@ -794,10 +788,7 @@ class SystemCallLogRepository(
 
     override suspend fun getCallsForNumbers(numbers: List<String>): List<CallRecord> = withContext(Dispatchers.IO) {
         if (numbers.isEmpty()) return@withContext emptyList()
-        val hasPermission = ContextCompat.checkSelfPermission(
-            context,
-            android.Manifest.permission.READ_CALL_LOG
-        ) == PackageManager.PERMISSION_GRANTED
+        val hasPermission = context.canReadCallLog()
         if (!hasPermission) return@withContext emptyList()
 
         // Clean-room 7-digit suffix SQLite pre-filter (zero full-table scan on large call logs)

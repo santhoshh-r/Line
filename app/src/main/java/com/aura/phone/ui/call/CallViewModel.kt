@@ -857,7 +857,6 @@ class CallViewModel(
 
     override fun onCleared() {
         cancelPostCallAutoDismiss()
-        super.onCleared()
     }
 
     private fun showError(error: CallOperationError) {

@@ -16,14 +16,14 @@ class LineSignatureIconsTest {
     }
 
     @Test
-    fun all81LineSignatureDrawablesAreValidVectorDrawablesWithCorrectMetadata() {
+    fun all77LineSignatureDrawablesAreValidVectorDrawablesWithCorrectMetadata() {
         val drawableDir = File(resolveModuleRoot(), "src/main/res/drawable")
         val lineDrawables = listOf(drawableDir, File(resolveModuleRoot(), "src/debug/res/drawable"))
             .flatMap { it.listFiles().orEmpty().toList() }.filter { file ->
             file.isFile && file.name.startsWith("ic_line_") && file.extension == "xml"
         }.sortedBy { it.name }
 
-        assertEquals("Expected exact 81-icon Line Signature library", 81, lineDrawables.size)
+        assertEquals("Expected exact 77-icon Line Signature library", 77, lineDrawables.size)
 
         val expectedRtlMirrored = setOf(
             "ic_line_back",

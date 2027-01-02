@@ -96,7 +96,7 @@ import com.aura.phone.core.designsystem.components.LineIcon
 import com.aura.phone.core.designsystem.components.MonochromeMenuItem
 import com.aura.phone.core.designsystem.components.MonochromePopupMenu
 import com.aura.phone.core.designsystem.components.NumberActionSheet
-import com.aura.phone.core.designsystem.components.PosterSurface
+import com.aura.phone.core.designsystem.components.AtmosphericCanvas
 import com.aura.phone.core.designsystem.components.SegmentedListItem
 import com.aura.phone.core.designsystem.components.SegmentedSectionLabel
 import com.aura.phone.core.designsystem.components.SheetActionRow
@@ -128,6 +128,7 @@ import com.aura.phone.core.model.SimAccount
 import com.aura.phone.core.model.formatMissedCallDisplayLabel
 import com.aura.phone.core.model.formatMissedRingSubtitlePart
 import com.aura.phone.core.poster.model.ContactPoster
+import com.aura.phone.core.poster.model.PosterBackground
 import com.aura.phone.core.telecom.PhoneNumberSanitizer
 import com.aura.phone.core.screening.PhoneNumberNormalizer
 import com.aura.phone.core.screening.SpamShieldRepository
@@ -675,8 +676,8 @@ fun RecentsScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             when {
-                                !hasCallLogPermission -> MonochromeHeaderPill("Grant access", onClick = onRequestPermissions)
                                 !isDefaultDialer -> MonochromeHeaderPill("Set default", onClick = onRequestDefaultDialer)
+                                !hasCallLogPermission -> MonochromeHeaderPill("Grant access", onClick = onRequestPermissions)
                                 layoutMode == RecentsLayoutMode.UNIFIED -> Text(
                                     text = "Calls",
                                     fontFamily = NeutralSansFamily,
@@ -848,7 +849,7 @@ fun RecentsScreen(
                     }
                 }
 
-                if (!hasCallLogPermission) {
+                if (!isDefaultDialer || !hasCallLogPermission) {
                     item(key = "permission_empty") {
                         Box(
                             modifier = Modifier
@@ -869,7 +870,8 @@ fun RecentsScreen(
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "Grant Phone & Call Log permissions to view recent calls.",
+                                    text = if (isDefaultDialer) "Allow call log access to view recent calls."
+                                        else "Set Aura Phone as your default phone app to view recent calls.",
                                     fontFamily = NeutralSansFamily,
                                     fontSize = 13.sp,
                                     color = palette.secondaryText,
@@ -880,11 +882,11 @@ fun RecentsScreen(
                                     modifier = Modifier
                                         .clip(CircleShape)
                                         .background(palette.secondarySurface)
-                                        .clickable { onRequestPermissions() }
+                                        .clickable(onClick = if (isDefaultDialer) onRequestPermissions else onRequestDefaultDialer)
                                         .padding(horizontal = 20.dp, vertical = 10.dp)
                                 ) {
                                     Text(
-                                        text = "Grant Access",
+                                        text = if (isDefaultDialer) "Grant Access" else "Set as default",
                                         fontFamily = NeutralSansFamily,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium,
@@ -2077,15 +2079,25 @@ private fun UnifiedFavoritePosterCard(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            if (poster != null) {
-                PosterSurface(
-                    poster = poster,
-                    name = "",
-                    applySystemBarsPadding = false,
-                    status = {},
-                    controls = {}
-                )
-            } else {
+            val artwork = poster?.background
+            var photoFailed by remember(artwork, poster?.revision) { mutableStateOf(false) }
+            if (poster != null && !photoFailed) {
+                // A thumbnail needs the artwork, not the full-screen name halo or controls.
+                val thumbnail = if (artwork is PosterBackground.Photo) {
+                    // Legacy offsets are full-screen pixels. Keep normalized focal crops intact.
+                    if (artwork.focalX == null || artwork.focalY == null) {
+                        artwork.copy(panX = 0f, panY = 0f, scale = 1f, scrimAlpha = 0f)
+                    } else artwork.copy(scrimAlpha = 0f)
+                } else artwork
+                AtmosphericCanvas(
+                    modifier = Modifier.fillMaxSize(),
+                    cornerRadius = 0.dp,
+                    background = thumbnail,
+                    posterRevision = poster.revision,
+                    onPhotoDecodeFailed = { photoFailed = true }
+                ) {}
+            }
+            if (artwork !is PosterBackground.Photo || photoFailed) {
                 ContactAvatar(
                     displayName = contact.displayName,
                     photoUri = if (showContactPhotos) contact.photoUri else null,

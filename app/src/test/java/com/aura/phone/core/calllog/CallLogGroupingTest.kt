@@ -141,6 +141,7 @@ class CallLogGroupingTest {
         var granted = true
         val ctx = mockk<Context>(relaxed = true)
         val resolver = mockk<ContentResolver>(relaxed = true)
+        ctx.stubDefaultDialer()
         every { ctx.cacheDir } returns tempCache
         every { ctx.contentResolver } returns resolver
         every {

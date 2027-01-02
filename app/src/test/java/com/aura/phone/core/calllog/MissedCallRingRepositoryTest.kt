@@ -268,6 +268,7 @@ class MissedCallRingRepositoryTest {
         val ctx = mockk<Context>(relaxed = true)
         val resolver = mockk<ContentResolver>(relaxed = true)
         every { ctx.cacheDir } returns tempCache
+        ctx.stubDefaultDialer()
         every { ctx.contentResolver } returns resolver
         every {
             ctx.checkPermission(android.Manifest.permission.READ_CALL_LOG, any(), any())

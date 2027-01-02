@@ -33,7 +33,6 @@ import com.aura.phone.core.settings.CallExtrasRepository
 import com.aura.phone.core.settings.LocalSettingsRepository
 import com.aura.phone.core.settings.SettingsRepository
 import com.aura.phone.core.settings.TTSAnnouncer
-import com.aura.phone.core.telecom.AndroidForegroundContextDetector
 import com.aura.phone.core.telecom.AndroidPresentationSurfaceAdapter
 import com.aura.phone.core.telecom.AndroidTelecomController
 import com.aura.phone.core.telecom.CallActionDispatcher
@@ -98,8 +97,7 @@ class AuraApplication : Application() {
             surface = presentationSurfaceAdapter,
             settingsRepository = settingsRepository,
             presentationPreferences = getSharedPreferences("call_presentation", MODE_PRIVATE),
-            diagnostics = callingDiagnostics,
-            foregroundContextDetector = AndroidForegroundContextDetector(this)
+            diagnostics = callingDiagnostics
         )
     }
     val proximityController by lazy { ProximityController(this) }
@@ -107,7 +105,18 @@ class AuraApplication : Application() {
     val ringtoneVolumeManager by lazy { RingtoneVolumeManager(this) }
     val roleManagerHelper by lazy { RoleManagerHelper(this) }
     val callLogRepository: CallLogRepository by lazy {
-        SystemCallLogRepository(this, missedCallRingRepository = missedCallRingRepository)
+        val repository = SystemCallLogRepository(this, missedCallRingRepository = missedCallRingRepository)
+        // Recheck the live role even when Settings changes it while our UI is stopped.
+        val roleChanges = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                appScope.launch { repository.refreshCallLogs() }
+            }
+        }
+        ContextCompat.registerReceiver(
+            this, roleChanges, IntentFilter(android.telecom.TelecomManager.ACTION_DEFAULT_DIALER_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        repository
     }
     val missedCallRingRepository by lazy { MissedCallRingRepository(this) }
     val contactsRepository: ContactsRepository by lazy { SystemContactsRepository(this) }

@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.platform.app.InstrumentationRegistry
 import com.aura.phone.core.designsystem.theme.AuraTheme
 import com.aura.phone.core.model.ContactItem
@@ -97,10 +98,19 @@ class DialpadClipboardEditingTest {
         assertEquals(0, placeCallCount)
 
         // 2. Partial selection -> Copy copies selected digits without mutating dial string
-        // In formatted "(202) 555-0142", visual range (6, 9) corresponds directly to "555"
-        fieldNode.performSemanticsAction(SemanticsActions.SetSelection) { setSelection ->
-            setSelection(6, 9, false)
+        // Select the fourth through sixth digits in the actual rendered text. The
+        // visual range may include separators, which must not reach the clipboard.
+        fun selectMiddleDigits() {
+            val layouts = mutableListOf<TextLayoutResult>()
+            fieldNode.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            val displayed = layouts.single().layoutInput.text.text
+            assertEquals("2025550142", displayed.filter(Char::isDigit))
+            val digits = displayed.indices.filter { displayed[it].isDigit() }
+            fieldNode.performSemanticsAction(SemanticsActions.SetSelection) { setSelection ->
+                assertTrue(setSelection(digits[3], digits[5] + 1, false))
+            }
         }
+        selectMiddleDigits()
         composeRule.waitForIdle()
         fieldNode.performSemanticsAction(SemanticsActions.CopyText) { it() }
         composeRule.waitForIdle()
@@ -108,9 +118,7 @@ class DialpadClipboardEditingTest {
         assertEquals("555", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
 
         // 3. Re-select "555" and tap custom keypad digit 9 -> replaces active selection
-        fieldNode.performSemanticsAction(SemanticsActions.SetSelection) { setSelection ->
-            setSelection(6, 9, false)
-        }
+        selectMiddleDigits()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("dialpad_key_9").performClick()
         composeRule.waitForIdle()

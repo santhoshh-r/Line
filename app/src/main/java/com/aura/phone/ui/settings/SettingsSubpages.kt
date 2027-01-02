@@ -1659,7 +1659,7 @@ internal fun CallStatisticsOverviewContent(
     onSelectPeriod: (CallStatisticsPeriod) -> Unit
 ) {
     val palette = LocalAuraPalette.current
-    val locale = java.util.Locale.getDefault()
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val intFormat = remember(locale) { java.text.NumberFormat.getIntegerInstance(locale) }
 
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {

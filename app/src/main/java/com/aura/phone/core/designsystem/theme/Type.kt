@@ -26,6 +26,7 @@ val ManropeDisplayFamily: FontFamily = FontFamily(
     Font(R.font.manrope_semibold, FontWeight.SemiBold),
     Font(R.font.manrope_regular, FontWeight.Normal),
     Font(R.font.manrope_bold, FontWeight.Bold),
+    Font(R.font.manrope_extrabold, FontWeight.ExtraBold),
     Font(DeviceFontFamilyName("sans-serif"), FontWeight.Normal)
 )
 
@@ -34,6 +35,7 @@ val ManropeSansFamily: FontFamily = FontFamily(
     Font(R.font.manrope_medium, FontWeight.Medium),
     Font(R.font.manrope_semibold, FontWeight.SemiBold),
     Font(R.font.manrope_bold, FontWeight.Bold),
+    Font(R.font.manrope_extrabold, FontWeight.ExtraBold),
     Font(DeviceFontFamilyName("sans-serif"), FontWeight.Normal)
 )
 

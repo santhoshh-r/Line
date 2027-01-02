@@ -1,10 +1,8 @@
 package com.aura.phone.core.calllog
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.provider.CallLog
-import androidx.core.content.ContextCompat
+import com.aura.phone.core.permissions.canReadCallLog
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -115,7 +113,7 @@ internal fun formatStatisticsDuration(totalSeconds: Long): String {
 }
 
 internal fun queryRawCallStatistics(context: Context): CallStatisticsLoadState {
-    if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) {
+    if (!context.canReadCallLog()) {
         return CallStatisticsLoadState.PermissionDenied
     }
     return runCatching {

@@ -83,6 +83,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -1885,15 +1886,23 @@ private fun UnlockedIncomingButtonsStage(
     }
 }
 
-private fun Modifier.horizonScrimBackdrop(panelBg: Color): Modifier =
-    this.background(
-        Brush.verticalGradient(
-            0.0f to panelBg.copy(alpha = 0.68f),
-            0.28f to panelBg.copy(alpha = 0.84f),
-            0.68f to panelBg.copy(alpha = 0.94f),
-            1.0f to panelBg
-        )
+private fun Modifier.horizonScrimBackdrop(panelBg: Color): Modifier = drawWithCache {
+    // Feather above the first row without moving controls or expanding their hit targets.
+    val fade = minOf(112.dp.toPx(), size.height * 0.35f)
+    val bottom = size.height + 12.dp.toPx() // PosterSurface's bottom inset
+    val shade = Brush.verticalGradient(
+        0f to panelBg.copy(alpha = 0f),
+        0.12f to panelBg.copy(alpha = 0.08f),
+        0.30f to panelBg.copy(alpha = 0.36f),
+        0.62f to panelBg.copy(alpha = 0.70f),
+        1f to panelBg.copy(alpha = 0.88f),
+        startY = -fade,
+        endY = bottom
     )
+    onDrawBehind {
+        drawRect(shade, topLeft = Offset(0f, -fade), size = Size(size.width, bottom + fade))
+    }
+}
 
 @Composable
 private fun HorizonDivider(color: Color, modifier: Modifier = Modifier) {

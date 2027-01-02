@@ -14,12 +14,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -98,6 +101,8 @@ class FavoritesCardsTest {
             }
         }
 
+        // The directory loads on Dispatchers.Default, outside Compose's idle checks.
+        compose.waitUntil(5_000) { compose.onNodeWithTag("favorites_empty_card").isDisplayed() }
         compose.onNodeWithText("Favorites").assertIsDisplayed()
         compose.onNodeWithTag("favorites_empty_card").assertIsDisplayed()
         compose.onNodeWithText("Add people you call often").assertIsDisplayed()
@@ -140,6 +145,7 @@ class FavoritesCardsTest {
         }
 
         // First 4 displayed initially; 5th hidden behind "See all"
+        compose.waitUntil(5_000) { compose.onNodeWithTag("favorites_grid").isDisplayed() }
         compose.onNodeWithTag("favorites_grid").assertIsDisplayed()
         compose.onNodeWithTag("favorite_card_1").assertIsDisplayed()
         compose.onNodeWithTag("favorite_card_4").assertIsDisplayed()
@@ -158,7 +164,12 @@ class FavoritesCardsTest {
         // Tap multi-number card (Alex) call icon -> shows distinct number chooser instead of guessing
         compose.onNodeWithTag("favorite_call_3").performClick()
         compose.onNodeWithText("Call Alex").assertIsDisplayed()
-        compose.onNodeWithText("+1 555 210 9903").performClick()
+        // Android may insert spaces, parentheses or hyphens in the displayed number.
+        compose.onNode(SemanticsMatcher("Alex's home number in the call picker") { node ->
+            node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any {
+                it.text.filter { ch -> ch.isDigit() || ch == '+' } == "+15552109903"
+            }
+        }).assertIsDisplayed().performClick()
         assertEquals("+1 555 210 9903", calledNumber)
 
         // Tap card body on Nanna -> opens Contact Details

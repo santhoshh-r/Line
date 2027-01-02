@@ -13,6 +13,7 @@ import android.telecom.PhoneAccount
 import android.telecom.TelecomManager
 import androidx.core.content.ContextCompat
 import com.aura.phone.core.calllog.SystemCallLogRepository
+import com.aura.phone.core.calllog.stubDefaultDialer
 import com.aura.phone.core.contacts.ContactLookupOutcome
 import com.aura.phone.core.contacts.SystemContactsRepository
 import com.aura.phone.core.model.AudioRoute
@@ -103,6 +104,7 @@ class SevenDialerBatch1Test {
             )
         } returns cursor
 
+        context.stubDefaultDialer()
         val repo = SystemCallLogRepository(context, ioDispatcher = Dispatchers.Unconfined)
         val records = repo.getCallsForNumbers(listOf("+15551234567"))
 
@@ -122,6 +124,7 @@ class SevenDialerBatch1Test {
         } returns PackageManager.PERMISSION_GRANTED
         every { resolver.query(CallLog.Calls.CONTENT_URI, any(), isNull(), isNull(), any()) } returns null
 
+        context.stubDefaultDialer()
         val repo = SystemCallLogRepository(context, ioDispatcher = Dispatchers.Unconfined)
         val records = repo.getCallsForNumbers(listOf("*99"))
 

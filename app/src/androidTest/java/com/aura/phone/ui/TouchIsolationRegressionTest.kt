@@ -24,8 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -135,7 +137,7 @@ class TouchIsolationRegressionTest {
             }
         }
 
-        composeRule.waitForIdle()
+        composeRule.waitUntil(5_000) { composeRule.onNodeWithText("Text").isDisplayed() }
         val initialFirstVisible = bgListState.firstVisibleItemIndex
 
         // Tap, long-press, and swipe directly over underlying background coordinates
@@ -148,8 +150,12 @@ class TouchIsolationRegressionTest {
         assertEquals(0, bgLongClicks)
         assertEquals(initialFirstVisible, bgListState.firstVisibleItemIndex)
 
-        // Foreground tool button remains responsive
-        composeRule.onNodeWithText("Text").performClick()
+        // A background coordinate can land on Preview depending on the window insets.
+        val closePreview = composeRule.onNodeWithContentDescription("Close preview")
+        if (closePreview.isDisplayed()) {
+            closePreview.performClick()
+        }
+        composeRule.onNodeWithText("Text").assertIsDisplayed().performClick()
         composeRule.waitForIdle()
         assertEquals(0, bgClicks)
 

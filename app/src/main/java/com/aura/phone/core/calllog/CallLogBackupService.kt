@@ -1,12 +1,11 @@
 package com.aura.phone.core.calllog
 
-import android.Manifest
 import android.content.ContentValues
 import android.content.Context
-import android.content.pm.PackageManager
 import android.provider.CallLog
 import android.util.Log
-import androidx.core.content.ContextCompat
+import com.aura.phone.core.permissions.canReadCallLog
+import com.aura.phone.core.permissions.canWriteCallLog
 import com.aura.phone.core.model.CallDirection
 import com.aura.phone.core.model.CallRecord
 import kotlinx.coroutines.Dispatchers
@@ -234,14 +233,8 @@ object CallLogBackupService {
     suspend fun restoreEntries(context: Context, entries: List<CallLogBackupEntry>): Int =
         withContext(Dispatchers.IO) {
             if (entries.isEmpty()) return@withContext 0
-            val hasWrite = ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.WRITE_CALL_LOG
-            ) == PackageManager.PERMISSION_GRANTED
-            val hasRead = ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.READ_CALL_LOG
-            ) == PackageManager.PERMISSION_GRANTED
+            val hasWrite = context.canWriteCallLog()
+            val hasRead = context.canReadCallLog()
             if (!hasWrite) return@withContext 0
 
             val existingKeys = HashSet<String>()
@@ -291,6 +284,7 @@ object CallLogBackupService {
             }
 
             for (chunk in toInsert.chunked(200)) {
+                if (!context.canWriteCallLog()) break
                 runCatching {
                     insertedTotal += context.contentResolver.bulkInsert(
                         CallLog.Calls.CONTENT_URI,

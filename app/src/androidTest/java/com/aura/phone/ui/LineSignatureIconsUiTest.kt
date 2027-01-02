@@ -40,10 +40,10 @@ class LineSignatureIconsUiTest {
 
     @OptIn(ExperimentalLayoutApi::class)
     @Test
-    fun all81LineSignatureDrawablesRenderCleanlyAcrossDarkAndLightSurfaces() {
+    fun all77LineSignatureDrawablesRenderCleanlyAcrossDarkAndLightSurfaces() {
         val iconEntries = signatureIconCatalog()
 
-        assertEquals(81, iconEntries.size)
+        assertEquals(77, iconEntries.size)
 
         composeRule.setContent {
             AuraTheme(reducedMotion = true) {
@@ -56,7 +56,7 @@ class LineSignatureIconsUiTest {
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "LINE SIGNATURE (81)",
+                        text = "LINE SIGNATURE (77)",
                         color = Color(0xFFF6ECF2)
                     )
                     FlowRow(
@@ -108,7 +108,7 @@ class LineSignatureIconsUiTest {
 
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val values = android.content.ContentValues().apply {
-            put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "line_signature_81_matrix.png")
+            put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "line_signature_77_matrix.png")
             put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
             put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "${android.os.Environment.DIRECTORY_PICTURES}/redesign_screenshots")
         }
